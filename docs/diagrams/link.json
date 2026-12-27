@@ -1,0 +1,56 @@
+{
+  "title": "Pin link",
+  "name": "swizzlepad_link",
+  "rst": "rst_n",
+  "in": [
+    "uio_in[3:0]",
+    "ui_in[7:0]",
+    "ena",
+    "clk",
+    "rst_n"
+  ],
+  "out": [
+    "uio_out[7:4]",
+    "uo_out[7:0]"
+  ],
+  "nodes": [
+    {"id": "fsm", "type": "fsm", "name": "link_fsm", "desc": ["decodes CMD, drives", "READY, RV, TAG, ERR"], "at": [0, 0], "in": [ "cmd[3:0]", "payload[7:0]", "ena", "req_ready", "full", "rsp_valid" ], "out": [ "flags[3:0]", "out_sel[1:0]", "single_en", "is_echo", "err", "reload_valid", "wr_valid", "req_valid" ]},
+    {"id": "sp", "type": "split", "out": [ "[0]", "[3:0]", "[7:4]" ], "at": [0, 1]},
+    {"id": "core", "type": "module", "module": "pair_core", "name": "u_core", "at": [1, 1], "in": [ "reload_valid", "wr_valid", "req_valid", "load_mode", "req_a[3:0]", "req_b[3:0]", "wr_data[7:0]" ], "out": [ "req_ready", "rsp_valid", "rsp_a[7:0]", "rsp_b[7:0]", "full", "mode_q", "next_index[4:0]" ]},
+    {"id": "st", "type": "block", "name": "status", "desc": "page select", "at": [1, 2], "in": [ "full", "mode_q", "next_index[4:0]", "err", "page[7:0]" ], "out": [ "byte[7:0]" ]},
+    {"id": "ms", "type": "mux", "bits": 8, "cases": ["READ", "ECHO"], "at": [2, 2]},
+    {"id": "bq", "type": "reg", "name": "b_q", "bits": 8, "en": true, "at": [2, 1], "rst": null},
+    {"id": "sq", "type": "reg", "name": "single_q", "bits": 8, "en": true, "at": [3, 2], "rst": null},
+    {"id": "z", "type": "const", "value": "8'h00", "bits": 8, "at": [3.5, 0]},
+    {"id": "mo", "type": "mux", "bits": 8, "inputs": 4, "cases": ["IDLE", "A", "B", "SINGLE"], "at": [4, 1]}
+  ],
+  "wires": [
+    {"from": "fsm.err", "to": "st.err", "kind": "control", "label": "err", "tag": true},
+    {"from": "uio_in", "to": "fsm.cmd", "label": "CMD"},
+    {"from": "ui_in", "to": ["fsm.payload", "sp.in", "core.wr_data", "st.page", "ms.1"], "label": "payload", "tag": ["st.page", "ms.1"]},
+    {"from": "ena", "to": "fsm.ena", "kind": "control"},
+    {"from": "sp.[0]", "to": "core.load_mode"},
+    {"from": "sp.[3:0]", "to": "core.req_a"},
+    {"from": "sp.[7:4]", "to": "core.req_b"},
+    {"from": "fsm.reload_valid", "to": "core.reload_valid", "kind": "control"},
+    {"from": "fsm.wr_valid", "to": "core.wr_valid", "kind": "control"},
+    {"from": "fsm.req_valid", "to": "core.req_valid", "kind": "control"},
+    {"from": "core.rsp_valid", "to": ["fsm.rsp_valid", "bq.en"], "kind": "control", "label": "rsp_valid", "tag": true},
+    {"from": "core.full", "to": ["st.full", "fsm.full"], "kind": "control", "label": "full", "tag": true},
+    {"from": "core.mode_q", "to": "st.mode_q", "label": "mode_q", "tag": true},
+    {"from": "core.next_index", "to": "st.next_index", "label": "next_index", "tag": true},
+    {"from": "core.rsp_a", "to": "mo.1"},
+    {"from": "core.rsp_b", "to": "bq.d"},
+    {"from": "bq", "to": "mo.2"},
+    {"from": "st.byte", "to": "ms.0"},
+    {"from": "ms", "to": "sq.d"},
+    {"from": "sq", "to": "mo.3"},
+    {"from": "z", "to": "mo.0"},
+    {"from": "fsm.is_echo", "to": "ms.sel", "kind": "control", "label": "is_echo", "tag": true},
+    {"from": "fsm.single_en", "to": "sq.en", "kind": "control", "label": "single_en", "tag": true},
+    {"from": "fsm.out_sel", "to": "mo.sel", "kind": "control", "label": "out_sel", "tag": true},
+    {"from": "fsm.flags", "to": ["uio_out"], "kind": "control"},
+    {"from": "mo", "to": "uo_out"},
+    {"from": "core.req_ready", "to": "fsm.req_ready", "kind": "control", "label": "req_ready", "tag": true}
+  ]
+}

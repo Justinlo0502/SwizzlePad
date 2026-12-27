@@ -1,0 +1,23 @@
+{
+  "title": "SwizzlePad system",
+  "groups": [
+    {"name": "DE1-SoC FPGA", "contains": ["drv", "stage", "mac"]}
+  ],
+  "blocks": [
+    {"id": "host",  "name": "Host PC",      "desc": "Test control and checking", "kind": "external",   "at": [0, 0], "span": [1, 4]},
+    {"id": "drv",   "name": "Link driver",  "desc": "Commands, byte capture",    "kind": "controller", "at": [1, 0], "span": [1, 2]},
+    {"id": "stage", "name": "Staging",      "desc": "Aligns operands by phase",  "kind": "controller", "at": [1, 2]},
+    {"id": "mac",   "name": "MAC array",    "desc": "Existing systolic array",   "kind": "controller", "at": [1, 3]},
+    {"id": "chip",  "name": "SwizzlePad",   "desc": "16-byte scratchpad ASIC",   "kind": "memory",     "at": [2, 0], "span": [1, 2]}
+  ],
+  "links": [
+    {"from": "host",  "to": "drv",   "label": "Test image"},
+    {"from": "drv",   "to": "chip",  "label": "CMD", "bits": 4},
+    {"from": "drv",   "to": "chip",  "label": "Payload", "bits": 8},
+    {"from": "chip",  "to": "drv",   "label": "Data", "bits": 8},
+    {"from": "chip",  "to": "drv",   "label": "Status", "bits": 4},
+    {"from": "drv",   "to": "stage", "label": "Bytes", "bits": 8},
+    {"from": "stage", "to": "mac",   "label": "A, B operands"},
+    {"from": "mac",   "to": "host",  "label": "Results"}
+  ]
+}

@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1708 1090" width="1708" height="1090" role="img" aria-labelledby="t" font-family="Arial, Helvetica, sans-serif">
+<title id="t">Pin link</title>
+<rect width="1708" height="1090" fill="#FFFFFF"/>
+<text x="24" y="35.7" font-size="22" text-anchor="start" font-weight="700" fill="#2B3138">Pin link</text>
+<rect x="24" y="52" width="1660" height="980" fill="#FFFFFF" stroke="#6B7480" stroke-width="2"/>
+<text x="36" y="78.3" font-size="18" text-anchor="start" font-weight="700" fill="#2B3138">swizzlepad_link</text>
+<path d="M124 212L264 212" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M124 252L164 252" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M164 252L164 632L344 632" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M344 632L344 712L644 712" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M344 632L372 632" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M164 252L264 252" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<circle cx="164" cy="252" r="4.5" fill="#2B3138"/>
+<circle cx="344" cy="632" r="4.5" fill="#2B3138"/>
+<path d="M376 632L644 632" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M376 672L644 672" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M844 552L1444 552" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M844 592L1044 592" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M1124 592L1444 592" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M824 892L1044 892" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M1124 912L1224 912" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M1304 912L1424 912L1424 632L1444 632" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M1404 512L1444 512" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M464 172L1564 172" fill="none" stroke="#3E6FA3" stroke-width="3.2"/>
+<path d="M1524 572L1564 572" fill="none" stroke="#2B3138" stroke-width="3.2"/>
+<path d="M84 292L264 292" fill="none" stroke="#3E6FA3" stroke-width="1.5"/>
+<path d="M376 592L644 592" fill="none" stroke="#2B3138" stroke-width="1.5"/>
+<path d="M464 372L624 372L624 472L644 472" fill="none" stroke="#3E6FA3" stroke-width="1.5"/>
+<path d="M464 412L604 412L604 512L644 512" fill="none" stroke="#3E6FA3" stroke-width="1.5"/>
+<path d="M464 452L584 452L584 552L644 552" fill="none" stroke="#3E6FA3" stroke-width="1.5"/>
+<path d="M264 332L248 332" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="245" y="336.9" font-size="14" text-anchor="end" fill="#3E6FA3">req_ready</text>
+<path d="M264 372L248 372" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="245" y="376.9" font-size="14" text-anchor="end" fill="#3E6FA3">full</text>
+<path d="M264 412L248 412" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="245" y="416.9" font-size="14" text-anchor="end" fill="#3E6FA3">rsp_valid</text>
+<path d="M464 212L480 212" stroke="#3E6FA3" stroke-width="3.2"/>
+<text x="483" y="216.9" font-size="14" text-anchor="start" fill="#3E6FA3">out_sel</text>
+<path d="M464 252L480 252" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="483" y="256.9" font-size="14" text-anchor="start" fill="#3E6FA3">single_en</text>
+<path d="M464 292L480 292" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="483" y="296.9" font-size="14" text-anchor="start" fill="#3E6FA3">is_echo</text>
+<path d="M464 332L480 332" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="483" y="336.9" font-size="14" text-anchor="start" fill="#3E6FA3">err</text>
+<path d="M264 492L248 492" stroke="#2B3138" stroke-width="1.5"/>
+<text x="245" y="496.9" font-size="14" text-anchor="end" fill="#2B3138">clk</text>
+<path d="M364 520L364 528" stroke="#2B3138" stroke-width="1.5"/>
+<text x="364" y="540.9" font-size="14" text-anchor="middle" fill="#2B3138">rst_n</text>
+<path d="M264 92L464 92L464 512L264 512Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<path d="M264 485L276 492L264 499" fill="none" stroke="#2B3138" stroke-width="1.6"/>
+<circle cx="364" cy="516" r="4" fill="#FFFFFF" stroke="#2B3138" stroke-width="1.6"/>
+<text x="364" y="114.6" font-size="16" text-anchor="middle" font-weight="700" fill="#2B3138">link_fsm</text>
+<text x="364" y="130.9" font-size="14" text-anchor="middle" fill="#2B3138">decodes CMD, drives</text>
+<text x="364" y="148.9" font-size="14" text-anchor="middle" fill="#2B3138">READY, RV, TAG, ERR</text>
+<text x="271" y="216.9" font-size="14" text-anchor="start" fill="#2B3138">cmd</text>
+<text x="271" y="256.9" font-size="14" text-anchor="start" fill="#2B3138">payload</text>
+<text x="271" y="296.9" font-size="14" text-anchor="start" fill="#2B3138">ena</text>
+<text x="271" y="336.9" font-size="14" text-anchor="start" fill="#2B3138">req_ready</text>
+<text x="271" y="376.9" font-size="14" text-anchor="start" fill="#2B3138">full</text>
+<text x="271" y="416.9" font-size="14" text-anchor="start" fill="#2B3138">rsp_valid</text>
+<text x="457" y="176.9" font-size="14" text-anchor="end" fill="#2B3138">flags</text>
+<text x="457" y="216.9" font-size="14" text-anchor="end" fill="#2B3138">out_sel</text>
+<text x="457" y="256.9" font-size="14" text-anchor="end" fill="#2B3138">single_en</text>
+<text x="457" y="296.9" font-size="14" text-anchor="end" fill="#2B3138">is_echo</text>
+<text x="457" y="336.9" font-size="14" text-anchor="end" fill="#2B3138">err</text>
+<text x="457" y="376.9" font-size="14" text-anchor="end" fill="#2B3138">reload_valid</text>
+<text x="457" y="416.9" font-size="14" text-anchor="end" fill="#2B3138">wr_valid</text>
+<text x="457" y="456.9" font-size="14" text-anchor="end" fill="#2B3138">req_valid</text>
+<text x="364" y="506.9" font-size="14" text-anchor="middle" fill="#2B3138">R</text>
+<path d="M371 578L377 578L377 686L371 686Z" fill="#2B3138" stroke="#2B3138" stroke-width="1"/>
+<text x="381" y="587.9" font-size="14" text-anchor="start" fill="#2B3138">[0]</text>
+<text x="381" y="627.9" font-size="14" text-anchor="start" fill="#2B3138">[3:0]</text>
+<text x="381" y="667.9" font-size="14" text-anchor="start" fill="#2B3138">[7:4]</text>
+<path d="M844 472L860 472" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="863" y="476.9" font-size="14" text-anchor="start" fill="#3E6FA3">req_ready</text>
+<path d="M844 512L860 512" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="863" y="516.9" font-size="14" text-anchor="start" fill="#3E6FA3">rsp_valid</text>
+<path d="M844 632L860 632" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="863" y="636.9" font-size="14" text-anchor="start" fill="#3E6FA3">full</text>
+<path d="M844 672L860 672" stroke="#2B3138" stroke-width="1.5"/>
+<text x="863" y="676.9" font-size="14" text-anchor="start" fill="#2B3138">mode_q</text>
+<path d="M844 712L860 712" stroke="#2B3138" stroke-width="3.2"/>
+<text x="863" y="716.9" font-size="14" text-anchor="start" fill="#2B3138">next_index</text>
+<path d="M644 412L844 412L844 732L644 732Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<text x="744" y="434.6" font-size="16" text-anchor="middle" font-weight="700" fill="#2B3138">u_core</text>
+<text x="744" y="450.9" font-size="14" text-anchor="middle" fill="#2B3138">pair_core</text>
+<text x="651" y="476.9" font-size="14" text-anchor="start" fill="#2B3138">reload_valid</text>
+<text x="651" y="516.9" font-size="14" text-anchor="start" fill="#2B3138">wr_valid</text>
+<text x="651" y="556.9" font-size="14" text-anchor="start" fill="#2B3138">req_valid</text>
+<text x="651" y="596.9" font-size="14" text-anchor="start" fill="#2B3138">load_mode</text>
+<text x="651" y="636.9" font-size="14" text-anchor="start" fill="#2B3138">req_a</text>
+<text x="651" y="676.9" font-size="14" text-anchor="start" fill="#2B3138">req_b</text>
+<text x="651" y="716.9" font-size="14" text-anchor="start" fill="#2B3138">wr_data</text>
+<text x="837" y="476.9" font-size="14" text-anchor="end" fill="#2B3138">req_ready</text>
+<text x="837" y="516.9" font-size="14" text-anchor="end" fill="#2B3138">rsp_valid</text>
+<text x="837" y="556.9" font-size="14" text-anchor="end" fill="#2B3138">rsp_a</text>
+<text x="837" y="596.9" font-size="14" text-anchor="end" fill="#2B3138">rsp_b</text>
+<text x="837" y="636.9" font-size="14" text-anchor="end" fill="#2B3138">full</text>
+<text x="837" y="676.9" font-size="14" text-anchor="end" fill="#2B3138">mode_q</text>
+<text x="837" y="716.9" font-size="14" text-anchor="end" fill="#2B3138">next_index</text>
+<path d="M664 812L648 812" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="645" y="816.9" font-size="14" text-anchor="end" fill="#3E6FA3">full</text>
+<path d="M664 852L648 852" stroke="#2B3138" stroke-width="1.5"/>
+<text x="645" y="856.9" font-size="14" text-anchor="end" fill="#2B3138">mode_q</text>
+<path d="M664 892L648 892" stroke="#2B3138" stroke-width="3.2"/>
+<text x="645" y="896.9" font-size="14" text-anchor="end" fill="#2B3138">next_index</text>
+<path d="M664 932L648 932" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="645" y="936.9" font-size="14" text-anchor="end" fill="#3E6FA3">err</text>
+<path d="M664 972L648 972" stroke="#2B3138" stroke-width="3.2"/>
+<text x="645" y="976.9" font-size="14" text-anchor="end" fill="#2B3138">payload</text>
+<path d="M664 752L824 752L824 992L664 992Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<text x="744" y="774.6" font-size="16" text-anchor="middle" font-weight="700" fill="#2B3138">status</text>
+<text x="744" y="790.9" font-size="14" text-anchor="middle" fill="#2B3138">page select</text>
+<text x="671" y="816.9" font-size="14" text-anchor="start" fill="#2B3138">full</text>
+<text x="671" y="856.9" font-size="14" text-anchor="start" fill="#2B3138">mode_q</text>
+<text x="671" y="896.9" font-size="14" text-anchor="start" fill="#2B3138">next_index</text>
+<text x="671" y="936.9" font-size="14" text-anchor="start" fill="#2B3138">err</text>
+<text x="671" y="976.9" font-size="14" text-anchor="start" fill="#2B3138">page</text>
+<text x="817" y="896.9" font-size="14" text-anchor="end" fill="#2B3138">byte</text>
+<path d="M1044 932L1028 932" stroke="#2B3138" stroke-width="3.2"/>
+<text x="1025" y="936.9" font-size="14" text-anchor="end" fill="#2B3138">payload</text>
+<path d="M1084 944L1084 968" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="1084" y="980.9" font-size="14" text-anchor="middle" fill="#3E6FA3">is_echo</text>
+<path d="M1044 872L1124 888L1124 936L1044 952Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<text x="1050" y="896.9" font-size="14" text-anchor="start" fill="#2B3138">READ</text>
+<text x="1050" y="936.9" font-size="14" text-anchor="start" fill="#2B3138">ECHO</text>
+<path d="M1044 632L1028 632" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="1025" y="636.9" font-size="14" text-anchor="end" fill="#3E6FA3">rsp_valid</text>
+<path d="M1044 672L1028 672" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1025" y="676.9" font-size="14" text-anchor="end" fill="#2B3138">clk</text>
+<path d="M1044 572L1124 572L1124 692L1044 692Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<path d="M1044 665L1056 672L1044 679" fill="none" stroke="#2B3138" stroke-width="1.6"/>
+<text x="1055" y="596.9" font-size="14" text-anchor="middle" fill="#2B3138">D</text>
+<text x="1112" y="596.9" font-size="14" text-anchor="middle" fill="#2B3138">Q</text>
+<text x="1060" y="636.9" font-size="14" text-anchor="middle" fill="#2B3138">EN</text>
+<text x="1084" y="566.6" font-size="16" text-anchor="middle" font-weight="700" fill="#2B3138">b_q</text>
+<path d="M1224 952L1208 952" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="1205" y="956.9" font-size="14" text-anchor="end" fill="#3E6FA3">single_en</text>
+<path d="M1224 992L1208 992" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1205" y="996.9" font-size="14" text-anchor="end" fill="#2B3138">clk</text>
+<path d="M1224 892L1304 892L1304 1012L1224 1012Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<path d="M1224 985L1236 992L1224 999" fill="none" stroke="#2B3138" stroke-width="1.6"/>
+<text x="1235" y="916.9" font-size="14" text-anchor="middle" fill="#2B3138">D</text>
+<text x="1292" y="916.9" font-size="14" text-anchor="middle" fill="#2B3138">Q</text>
+<text x="1240" y="956.9" font-size="14" text-anchor="middle" fill="#2B3138">EN</text>
+<text x="1264" y="886.6" font-size="16" text-anchor="middle" font-weight="700" fill="#2B3138">single_q</text>
+<text x="1399" y="516.9" font-size="14" text-anchor="end" fill="#2B3138">8'h00</text>
+<path d="M1484 642L1484 668" stroke="#3E6FA3" stroke-width="3.2"/>
+<text x="1484" y="680.9" font-size="14" text-anchor="middle" fill="#3E6FA3">out_sel</text>
+<path d="M1444 492L1524 512L1524 632L1444 652Z" fill="#FFFFFF" stroke="#2B3138" stroke-width="2"/>
+<text x="1450" y="516.9" font-size="14" text-anchor="start" fill="#2B3138">IDLE</text>
+<text x="1450" y="556.9" font-size="14" text-anchor="start" fill="#2B3138">A</text>
+<text x="1450" y="596.9" font-size="14" text-anchor="start" fill="#2B3138">B</text>
+<text x="1450" y="636.9" font-size="14" text-anchor="start" fill="#2B3138">SINGLE</text>
+<path d="M24 203L115 203L124 212L115 221L24 221Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="70.5" y="216.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">uio_in[3:0]</text>
+<path d="M24 243L115 243L124 252L115 261L24 261Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="70.5" y="256.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">ui_in[7:0]</text>
+<path d="M24 283L75 283L84 292L75 301L24 301Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="50.5" y="296.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">ena</text>
+<path d="M84 952L100 952" stroke="#2B3138" stroke-width="1.5"/>
+<text x="103" y="956.9" font-size="14" text-anchor="start" fill="#2B3138">clk</text>
+<path d="M24 943L75 943L84 952L75 961L24 961Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="50.5" y="956.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">clk</text>
+<path d="M84 992L100 992" stroke="#2B3138" stroke-width="1.5"/>
+<text x="103" y="996.9" font-size="14" text-anchor="start" fill="#2B3138">rst_n</text>
+<path d="M24 983L75 983L84 992L75 1001L24 1001Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="50.5" y="996.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">rst_n</text>
+<path d="M1564 163L1675 163L1684 172L1675 181L1564 181Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="1620.5" y="176.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">uio_out[7:4]</text>
+<path d="M1564 563L1675 563L1684 572L1675 581L1564 581Z" fill="#FFFFFF" stroke="#6B7480" stroke-width="1.5"/>
+<text x="1620.5" y="576.9" font-size="14" text-anchor="middle" font-weight="700" fill="#2B3138">uo_out[7:0]</text>
+<text x="128" y="207.9" font-size="14" text-anchor="start" font-weight="700" fill="#2B3138">CMD</text>
+<text x="168" y="627.9" font-size="14" text-anchor="start" font-weight="700" fill="#2B3138">payload</text>
+<path d="M848 558L856 546" stroke="#2B3138" stroke-width="1.5"/>
+<text x="858" y="547.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M848 598L856 586" stroke="#2B3138" stroke-width="1.5"/>
+<text x="858" y="587.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M1128 598L1136 586" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1138" y="587.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M828 898L836 886" stroke="#2B3138" stroke-width="1.5"/>
+<text x="838" y="887.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M1128 918L1136 906" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1138" y="907.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M1308 918L1316 906" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1318" y="907.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M468 178L476 166" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="478" y="167.9" font-size="14" text-anchor="start" fill="#3E6FA3">4</text>
+<path d="M1528 578L1536 566" stroke="#2B3138" stroke-width="1.5"/>
+<text x="1538" y="567.9" font-size="14" text-anchor="start" fill="#2B3138">8</text>
+<path d="M24 1058h28" stroke="#2B3138" stroke-width="3.2"/>
+<text x="60" y="1062.9" font-size="14" text-anchor="start" fill="#2B3138">Bus</text>
+<path d="M108.04 1058h28" stroke="#2B3138" stroke-width="1.5"/>
+<text x="144.04" y="1062.9" font-size="14" text-anchor="start" fill="#2B3138">Single bit</text>
+<path d="M231.84 1058h28" stroke="#3E6FA3" stroke-width="1.5"/>
+<text x="267.84" y="1062.9" font-size="14" text-anchor="start" fill="#2B3138">Control signal</text>
+</svg>
