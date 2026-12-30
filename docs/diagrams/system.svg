@@ -1,52 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 656" width="936" height="656" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 996 424" width="996" height="424" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
 <title id="t">SwizzlePad system</title>
-<desc id="d">Block diagram of Host PC, Link driver, Staging, MAC array, SwizzlePad.</desc>
+<desc id="d">Block diagram of Host, Control, Two-bank memory, Dot product.</desc>
 <defs>
 <marker id="a-digital" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L12 5L0 10z" fill="#3A414A"/></marker>
 <marker id="a-analog" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L12 5L0 10z" fill="#3B777C"/></marker>
 <marker id="a-power" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L12 5L0 10z" fill="#A5574D"/></marker>
 <marker id="a-rf" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L12 5L0 10z" fill="#735F9C"/></marker>
 </defs>
-<rect width="936" height="656" fill="#FFFFFF"/>
+<rect width="996" height="424" fill="#FFFFFF"/>
 <text x="40" y="46" font-size="20" font-weight="700" fill="#1B1F24">SwizzlePad system</text>
 <g transform="translate(0 32)">
-<rect x="348" y="40" width="224" height="496" fill="#F8F9FA" stroke="#6B7480" stroke-width="1.5"/><text x="360" y="61" font-size="13" font-weight="700" fill="#1B1F24">DE1-SoC FPGA</text>
-<path d="M224 172H368" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<text x="286" y="164" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Test image</text>
-<path d="M552 130H720" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<path d="M605.5 137L613.5 123" stroke="#3A414A" stroke-width="2"/>
-<text x="646" y="122" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">CMD 4b</text>
-<path d="M552 158H720" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<path d="M594.9 165L602.9 151" stroke="#3A414A" stroke-width="2"/>
-<text x="646" y="150" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Payload 8b</text>
-<path d="M720 186H552" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<path d="M606.6 193L614.6 179" stroke="#3A414A" stroke-width="2"/>
-<text x="646" y="178" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Data 8b</text>
-<path d="M720 214H552" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<path d="M600.4 221L608.4 207" stroke="#3A414A" stroke-width="2"/>
-<text x="646" y="206" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Status 4b</text>
-<path d="M460 260V316" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<path d="M456 295L464 281" stroke="#3A414A" stroke-width="2"/>
-<text x="470" y="292.5" font-size="13" font-weight="700" fill="#3A414A" text-anchor="start">Bytes 8b</text>
-<path d="M460 388V444" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<text x="470" y="420.5" font-size="13" font-weight="700" fill="#3A414A" text-anchor="start">A, B operands</text>
-<path d="M368 480H224" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
-<text x="286" y="472" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Results</text>
-<rect x="40" y="84" width="184" height="432" fill="#FFFFFF" stroke="#7B838D" stroke-width="2"/><text x="132" y="298" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Host PC</text>
-<text x="132" y="316" font-size="12" fill="#1B1F24" text-anchor="middle">Test control and checking</text>
-<rect x="368" y="84" width="184" height="176" fill="#B9C9DE" stroke="#56708F" stroke-width="2"/><text x="460" y="170" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Link driver</text>
-<text x="460" y="188" font-size="12" fill="#1B1F24" text-anchor="middle">Commands, byte capture</text>
-<rect x="368" y="316" width="184" height="72" fill="#B9C9DE" stroke="#56708F" stroke-width="2"/><text x="460" y="350" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Staging</text>
-<text x="460" y="368" font-size="12" fill="#1B1F24" text-anchor="middle">Aligns operands by phase</text>
-<rect x="368" y="444" width="184" height="72" fill="#B9C9DE" stroke="#56708F" stroke-width="2"/><text x="460" y="478" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">MAC array</text>
-<text x="460" y="496" font-size="12" fill="#1B1F24" text-anchor="middle">Existing systolic array</text>
-<rect x="720" y="84" width="176" height="176" fill="#E8C9D8" stroke="#9C6480" stroke-width="2"/><text x="808" y="170" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">SwizzlePad</text>
-<text x="808" y="188" font-size="12" fill="#1B1F24" text-anchor="middle">16-byte scratchpad ASIC</text>
-<rect x="40" y="568" width="16" height="16" fill="#B9C9DE" stroke="#56708F" stroke-width="1.5"/>
-<text x="64" y="580.5" font-size="12" fill="#1B1F24">Controller</text>
-<rect x="140.4" y="568" width="16" height="16" fill="#E8C9D8" stroke="#9C6480" stroke-width="1.5"/>
-<text x="164.4" y="580.5" font-size="12" fill="#1B1F24">Memory</text>
-<rect x="231.1" y="568" width="16" height="16" fill="#FFFFFF" stroke="#7B838D" stroke-width="1.5"/>
-<text x="255.1" y="580.5" font-size="12" fill="#1B1F24">Off-board</text>
+<rect x="380" y="40" width="576" height="264" fill="#F8F9FA" stroke="#6B7480" stroke-width="1.5"/><text x="392" y="61" font-size="13" font-weight="700" fill="#1B1F24">SwizzlePad tile</text>
+<path d="M232 142H400" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M265.5 149L273.5 135" stroke="#3A414A" stroke-width="2"/>
+<text x="306" y="134" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">CMD 4b</text>
+<path d="M232 170H400" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M254.9 177L262.9 163" stroke="#3A414A" stroke-width="2"/>
+<text x="306" y="162" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Payload 8b</text>
+<path d="M400 198H232" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M266.6 205L274.6 191" stroke="#3A414A" stroke-width="2"/>
+<text x="306" y="190" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Data 8b</text>
+<path d="M400 226H232" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M262.7 233L270.7 219" stroke="#3A414A" stroke-width="2"/>
+<text x="306" y="218" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Flags 3b</text>
+<path d="M592 120H736" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<text x="664" y="112" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Addresses</text>
+<path d="M836 156V212" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M832 191L840 177" stroke="#3A414A" stroke-width="2"/>
+<text x="846" y="188.5" font-size="13" font-weight="700" fill="#3A414A" text-anchor="start">Byte pair 16b</text>
+<path d="M736 248H592" fill="none" stroke="#3A414A" stroke-width="2" marker-end="url(#a-digital)"/>
+<path d="M614.4 255L622.4 241" stroke="#3A414A" stroke-width="2"/>
+<text x="664" y="240" font-size="13" font-weight="700" fill="#3A414A" text-anchor="middle">Result 16b</text>
+<rect x="40" y="84" width="192" height="200" fill="#FFFFFF" stroke="#7B838D" stroke-width="2"/><text x="136" y="182" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Host</text>
+<text x="136" y="200" font-size="12" fill="#1B1F24" text-anchor="middle">Demo board MCU or FPGA</text>
+<rect x="400" y="84" width="192" height="200" fill="#B9C9DE" stroke="#56708F" stroke-width="2"/><text x="496" y="182" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Control</text>
+<text x="496" y="200" font-size="12" fill="#1B1F24" text-anchor="middle">Commands, pairs, counters</text>
+<rect x="736" y="84" width="200" height="72" fill="#E8C9D8" stroke="#9C6480" stroke-width="2"/><text x="836" y="118" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Two-bank memory</text>
+<text x="836" y="136" font-size="12" fill="#1B1F24" text-anchor="middle">16 bytes</text>
+<rect x="736" y="212" width="200" height="72" fill="#B9C9DE" stroke="#56708F" stroke-width="2"/><text x="836" y="246" font-size="16" font-weight="700" fill="#1B1F24" text-anchor="middle">Dot product</text>
+<text x="836" y="264" font-size="12" fill="#1B1F24" text-anchor="middle">Two INT4 lanes, 16-bit sum</text>
+<rect x="40" y="336" width="16" height="16" fill="#B9C9DE" stroke="#56708F" stroke-width="1.5"/>
+<text x="64" y="348.5" font-size="12" fill="#1B1F24">Controller</text>
+<rect x="140.4" y="336" width="16" height="16" fill="#E8C9D8" stroke="#9C6480" stroke-width="1.5"/>
+<text x="164.4" y="348.5" font-size="12" fill="#1B1F24">Memory</text>
+<rect x="231.1" y="336" width="16" height="16" fill="#FFFFFF" stroke="#7B838D" stroke-width="1.5"/>
+<text x="255.1" y="348.5" font-size="12" fill="#1B1F24">Off-board</text>
 </g>
 </svg>

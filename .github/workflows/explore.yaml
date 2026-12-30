@@ -13,8 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: two-lane-area1, patch: "sed -i 's/\"AREA 0\"/\"AREA 1\"/' src/config.json" }
-          - { name: two-lane-area3, patch: "sed -i 's/\"AREA 0\"/\"AREA 3\"/' src/config.json" }
+          - { name: two-lane, patch: "true" }
           - { name: one-lane, patch: "sed -i 's/LANES(2)/LANES(1)/' src/project.v" }
           - { name: flat-two-read, patch: "sed -i 's/FLAT(0)/FLAT(1)/' src/project.v; sed -i \"s/serial_q <= payload\\[4\\]/serial_q <= 1'b0/\" src/swizzlepad_core.v" }
     name: ${{ matrix.name }}

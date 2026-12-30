@@ -1,38 +1,59 @@
 # SwizzlePad
 
-A 16-byte, two-bank scratchpad memory, designed to fit in one Tiny Tapeout tile. It takes a pair of addresses and returns both bytes in request order.
+A 16-byte, two-bank memory feeding a small multiply-accumulate unit, designed for one Tiny Tapeout tile on IHP 27a. Load 16 bytes once, and the chip works through pairs of them by itself, then reports the result and how many clocks it took.
 
-**Status:** design stage. There is no RTL, FPGA result or silicon yet. The diagrams show the planned design.
+**Status:** the RTL passes simulation and a trial layout. Nothing has been submitted or built in silicon, and there is no FPGA result yet.
 
 ## System
 
-An FPGA loads the chip, requests operand pairs, and feeds the returned bytes to a MAC array.
-
 ![System block diagram](docs/diagrams/system.svg)
 
-## Pin link
+## Core
 
-The link decodes a 4-bit command and returns each pair one byte at a time, A then B.
+Each bank reads one byte per clock. A pair takes one clock if its bytes are in different banks, and two if they share one.
 
-![Pin link block diagram](docs/diagrams/link.svg)
+![Core block diagram](docs/diagrams/core.svg)
 
-## Pair core
-
-One mode bit, set at load time, picks how addresses map to banks:
+One mode bit, set at load time, picks the bank for each address:
 
 | Mode | Bank |
 |---|---|
 | 0, parity | `a[0]` |
 | 1, XOR | `a[0] ^ a[1]` |
 
-| Request | Bank reads | Service cycles |
+Each byte holds two signed 4-bit numbers. A pair adds `lo*lo + hi*hi` to a 16-bit result.
+
+![Dot-product unit](docs/diagrams/mac.svg)
+
+Each diagram has an editable `.drawio` file in [docs/diagrams](docs/diagrams). Commands and pins are in [docs/info.md](docs/info.md).
+
+## Results so far
+
+Clocks for the same 16 bytes, from RTL simulation. "Rows then columns" treats the bytes as 8 rows of 2 and does not reload between passes.
+
+| Memory | Rows then columns | Mask 3 pairs |
 |---|---|---|
-| Different banks | Both at once | 1 |
-| Same address | One, copied to A and B | 1 |
-| Same bank, different addresses | A, then B | 2 |
+| One read at a time | 32 | 16 |
+| Two banks, parity | 24 | 8 |
+| Two banks, XOR | 16 | 16 |
+| Plain memory with two read ports (by design, not simulated) | 16 | 8 |
 
-![Pair core block diagram](docs/diagrams/pair_core.svg)
+Trial layouts for one IHP 27a tile, at 50 MHz:
 
-The question is whether choosing the mapping per load saves enough cycles to be worth the extra logic.
+| Version | Tile used | Slack, slow corner |
+|---|---|---|
+| Two banks (this design) | 93.4% | 1.9 ns |
+| Two banks, one 4-bit lane | 88.1% | 2.7 ns |
+| Plain memory with two read ports | 95.1% | 3.0 ns |
 
-Each diagram has an editable `.drawio` file in [docs/diagrams](docs/diagrams).
+XOR helps when data is read in two directions, and hurts on other patterns. At 16 bytes, banking saves almost no area over a plain two-read memory, which never has to wait. Synthesis of the memory alone puts the saving at about 2% for 16 bytes and 10% for 64.
+
+## Run the tests
+
+```
+cd test
+pip install -r requirements.txt
+make
+```
+
+This needs Icarus Verilog. The `gds` workflow runs the layout, Tiny Tapeout's checks and the gate-level test on each push.
