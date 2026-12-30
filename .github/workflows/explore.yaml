@@ -1,4 +1,4 @@
-# Trial layouts of space-saving settings. A layout that does not fit is a valid
+# Trial layout of the plain two-read memory, for comparison. A layout that does not fit is a valid
 # answer here, so it does not fail the workflow. Not part of a submission.
 name: explore
 
@@ -15,27 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: low-hold-margin, margin: "0.02", gate: "" }
-          - { name: clock-gating, margin: "", gate: "8" }
-          - { name: clock-gating-low-margin, margin: "0.02", gate: "8" }
+          - { name: flat-two-read }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
       - name: Apply variant
-        env:
-          MARGIN: ${{ matrix.margin }}
-          GATE: ${{ matrix.gate }}
         run: |
-          python3 - <<'PY'
-          import os, re
-          p = "src/config.json"
-          s = open(p).read()
-          if os.environ["MARGIN"]:
-              s = re.sub(r'("(?:PL|GRT)_RESIZER_HOLD_SLACK_MARGIN": )[\d.]+', r"\g<1>" + os.environ["MARGIN"], s)
-          if os.environ["GATE"]:
-              s = s.replace('"SYNTH_STRATEGY"', '"SYNTH_CLOCKGATE_MIN_WIDTH": %s,\n  "SYNTH_CLOCKGATE_POSEDGE_ICG": "sg13cmos5l_lgcp_1/GATE/CLK/GCLK",\n  "SYNTH_STRATEGY"' % os.environ["GATE"], 1)
-          open(p, "w").write(s)
-          PY
+          sed -i 's/FLAT(0)/FLAT(1)/' src/project.v
+          sed -i "s/serial_q <= payload\[4\]/serial_q <= 1'b0/" src/swizzlepad_core.v
           git diff
       - id: layout
         continue-on-error: true
