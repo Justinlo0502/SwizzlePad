@@ -6,6 +6,7 @@
 
 module swizzlepad_bank (
     input  wire       clk,
+    input  wire       rst_n,
     input  wire       we,
     input  wire [2:0] wrow,
     input  wire [7:0] wdata,
@@ -13,6 +14,9 @@ module swizzlepad_bank (
     output wire [7:0] rdata
 );
   reg [7:0] mem [0:7];
-  always @(posedge clk) if (we) mem[wrow] <= wdata;
+  integer i;
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) for (i = 0; i < 8; i = i + 1) mem[i] <= 8'd0;
+    else if (we) mem[wrow] <= wdata;
   assign rdata = mem[rrow];
 endmodule

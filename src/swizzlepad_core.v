@@ -78,15 +78,18 @@ module swizzlepad_core #(
       wire sel_b0 = split ? phase :  bank_a;
       wire sel_b1 = split ? phase : ~bank_a;
       wire [7:0] q0, q1;
-      swizzlepad_bank bank0 (.clk(clk), .we(do_write & ~wbank), .wrow(waddr[3:1]),
+      swizzlepad_bank bank0 (.clk(clk), .rst_n(rst_n), .we(do_write & ~wbank), .wrow(waddr[3:1]),
                              .wdata(payload), .rrow(sel_b0 ? b[3:1] : a[3:1]), .rdata(q0));
-      swizzlepad_bank bank1 (.clk(clk), .we(do_write &  wbank), .wrow(waddr[3:1]),
+      swizzlepad_bank bank1 (.clk(clk), .rst_n(rst_n), .we(do_write &  wbank), .wrow(waddr[3:1]),
                              .wdata(payload), .rrow(sel_b1 ? b[3:1] : a[3:1]), .rdata(q1));
       assign qa = bank_a ? q1 : q0;
       assign qb = bank_b ? q1 : q0;
     end else begin : g_flat
       reg [7:0] mem [0:15];
-      always @(posedge clk) if (do_write) mem[waddr] <= payload;
+      integer i;
+      always @(posedge clk or negedge rst_n)
+        if (!rst_n) for (i = 0; i < 16; i = i + 1) mem[i] <= 8'd0;
+        else if (do_write) mem[waddr] <= payload;
       assign qa = mem[a];
       assign qb = mem[b];
     end
@@ -107,7 +110,9 @@ module swizzlepad_core #(
 
   wire pair_done = busy & (~split | phase);
 
-  always @(posedge clk) begin
+  // Every flip-flop uses the asynchronous reset. IHP flip-flops always have a
+  // reset pin, and leaving it unused costs a tie cell for each one.
+  always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       map_q  <= 1'b0;
       open_q <= 1'b0;
@@ -118,6 +123,10 @@ module swizzlepad_core #(
       mask   <= 4'd0;
       acc    <= 16'd0;
       steps  <= 11'd0;
+      hold   <= 8'd0;
+      pair   <= 3'd0;
+      serial_q <= 1'b0;
+      passes_left <= 6'd0;
     end else begin
       if (bad_cmd) err <= 1'b1;
       if (do_reload) begin
