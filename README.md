@@ -42,16 +42,16 @@ Over all 15 masks, both mappings take 176 clocks. Reading one byte at a time tak
 
 XOR wins when a job mixes masks 1 and 2, such as reading 8 rows of 2 bytes by row and then by column: 16 clocks, against 24 for parity.
 
-Trial layouts for one IHP 27a tile at 50 MHz, with the same settings (`AREA 1`, 90% density):
+Trial layouts for one IHP 27a tile at 50 MHz, with the same settings:
 
-| Version | Tile used | Slack, slow corner |
+| Version | Tile used | Setup slack, slow corner |
 |---|---|---|
-| Two banks (this design) | 93.4% | 1.9 ns |
-| Plain memory with two read ports | 93.6% | 1.9 ns |
+| Two banks (this design) | 81.5% | 1.0 ns |
+| Plain memory with two read ports | 74.7% | 4.5 ns |
 
-A cut-down version with one 4-bit lane failed placement at these settings, although it passed with `AREA 0`. The tile is nearly full, so small changes can stop a layout from finishing.
+At 16 bytes, the plain two-read memory is smaller and faster, and it never has to wait. It was laid out without the one-read-at-a-time mode, which accounts for part of the difference. This chip compares the two bank mappings. It does not claim that banking is the best choice at this size.
 
-At 16 bytes, banking saves almost no area over a plain two-read memory, which never has to wait. Synthesis of the memory alone puts the saving at about 2% for 16 bytes and 10% for 64.
+Banking should do better in larger memories. In an earlier synthesis of the memory alone, without clock gating, it saved about 2% at 16 bytes and 10% at 64.
 
 ## Run the tests
 
