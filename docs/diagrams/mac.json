@@ -1,0 +1,231 @@
+{
+ "title": "Dot-product unit (part of swizzlepad_core)",
+ "name": "swizzlepad_core, MAC part",
+ "rst": "rst_n",
+ "in": [
+  "op_a[7:0]",
+  "qb[7:0]",
+  "clr",
+  "acc_en",
+  "clk",
+  "rst_n"
+ ],
+ "out": [
+  "acc[15:0]"
+ ],
+ "nodes": [
+  {
+   "id": "sa",
+   "type": "split",
+   "out": [
+    "[3:0]",
+    "[7:4]"
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sb",
+   "type": "split",
+   "out": [
+    "[3:0]",
+    "[7:4]"
+   ],
+   "at": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "p0",
+   "type": "op",
+   "symbol": "×",
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "p1",
+   "type": "op",
+   "symbol": "×",
+   "at": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "ps",
+   "type": "add",
+   "bits": 9,
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "id": "sx",
+   "type": "block",
+   "name": "sign_ext",
+   "in": [
+    "i[8:0]"
+   ],
+   "out": [
+    "o[15:0]"
+   ],
+   "at": [
+    3,
+    0
+   ],
+   "pin_names": false
+  },
+  {
+   "id": "sum",
+   "type": "add",
+   "bits": 16,
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "id": "z",
+   "type": "const",
+   "value": "16'd0",
+   "bits": 16,
+   "at": [
+    4,
+    1
+   ]
+  },
+  {
+   "id": "mc",
+   "type": "mux",
+   "bits": 16,
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "id": "r_acc",
+   "type": "reg",
+   "name": "acc",
+   "bits": 16,
+   "en": true,
+   "at": [
+    6,
+    0
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "from": "op_a",
+   "to": [
+    "sa.in"
+   ]
+  },
+  {
+   "from": "qb",
+   "to": [
+    "sb.in"
+   ]
+  },
+  {
+   "from": "sa.[3:0]",
+   "to": [
+    "p0.a"
+   ]
+  },
+  {
+   "from": "sb.[3:0]",
+   "to": [
+    "p0.b"
+   ]
+  },
+  {
+   "from": "sa.[7:4]",
+   "to": [
+    "p1.a"
+   ]
+  },
+  {
+   "from": "sb.[7:4]",
+   "to": [
+    "p1.b"
+   ]
+  },
+  {
+   "from": "p0",
+   "to": [
+    "ps.a"
+   ],
+   "label": "p0",
+   "bits": 8
+  },
+  {
+   "from": "p1",
+   "to": [
+    "ps.b"
+   ],
+   "label": "p1",
+   "bits": 8
+  },
+  {
+   "from": "ps",
+   "to": [
+    "sx.i"
+   ],
+   "label": "psum",
+   "bits": 9
+  },
+  {
+   "from": "sx.o",
+   "to": [
+    "sum.a"
+   ]
+  },
+  {
+   "from": "sum",
+   "to": [
+    "mc.0"
+   ]
+  },
+  {
+   "from": "z",
+   "to": [
+    "mc.1"
+   ]
+  },
+  {
+   "from": "clr",
+   "to": [
+    "mc.sel"
+   ],
+   "kind": "control"
+  },
+  {
+   "from": "acc_en",
+   "to": [
+    "r_acc.en"
+   ],
+   "kind": "control"
+  },
+  {
+   "from": "mc",
+   "to": [
+    "r_acc.d"
+   ]
+  },
+  {
+   "from": "r_acc",
+   "to": [
+    "acc",
+    "sum.b"
+   ]
+  }
+ ]
+}
