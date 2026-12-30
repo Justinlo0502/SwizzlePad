@@ -42,13 +42,14 @@ Over all 15 masks, both mappings take 176 clocks. Reading one byte at a time tak
 
 XOR wins when a job mixes masks 1 and 2, such as reading 8 rows of 2 bytes by row and then by column: 16 clocks, against 24 for parity.
 
-Trial layouts for one IHP 27a tile, at 50 MHz. The rows used different synthesis settings, so they are not a like-for-like comparison yet:
+Trial layouts for one IHP 27a tile at 50 MHz, with the same settings (`AREA 1`, 90% density):
 
-| Version | Setting | Tile used | Slack, slow corner |
-|---|---|---|---|
-| Two banks (this design) | AREA 1 | 93.4% | 1.9 ns |
-| Two banks, one 4-bit lane | AREA 0 | 88.1% | 2.7 ns |
-| Plain memory with two read ports | AREA 0 | 95.1% | 3.0 ns |
+| Version | Tile used | Slack, slow corner |
+|---|---|---|
+| Two banks (this design) | 93.4% | 1.9 ns |
+| Plain memory with two read ports | 93.6% | 1.9 ns |
+
+A cut-down version with one 4-bit lane failed placement at these settings, although it passed with `AREA 0`. The tile is nearly full, so small changes can stop a layout from finishing.
 
 At 16 bytes, banking saves almost no area over a plain two-read memory, which never has to wait. Synthesis of the memory alone puts the saving at about 2% for 16 bytes and 10% for 64.
 
