@@ -29,24 +29,28 @@ Each diagram has an editable `.drawio` file in [docs/diagrams](docs/diagrams). C
 
 ## Results so far
 
-Clocks for the same 16 bytes, from RTL simulation. "Rows then columns" treats the bytes as 8 rows of 2 and does not reload between passes.
+Clocks to process 8 byte pairs, from RTL simulation. The two bytes of each pair are `mask` apart, so the two low bits of the mask decide which mapping is faster.
 
-| Memory | Rows then columns | Mask 3 pairs |
-|---|---|---|
-| One read at a time | 32 | 16 |
-| Two banks, parity | 24 | 8 |
-| Two banks, XOR | 16 | 16 |
-| Plain memory with two read ports (by design, not simulated) | 16 | 8 |
+| Low bits of mask | Masks | Parity | XOR | Better |
+|---|---|---|---|---|
+| `01` | 1, 5, 9, 13 | 8 | 8 | tie |
+| `10` | 2, 6, 10, 14 | 16 | 8 | XOR |
+| `11` | 3, 7, 11, 15 | 8 | 16 | parity |
+| `00` | 4, 8, 12 | 16 | 16 | tie |
 
-Trial layouts for one IHP 27a tile, at 50 MHz:
+Over all 15 masks, both mappings take 176 clocks. Reading one byte at a time takes 240. A plain memory with two read ports would take 120, because it never waits. That last figure follows from the design and was not simulated.
 
-| Version | Tile used | Slack, slow corner |
-|---|---|---|
-| Two banks (this design) | 93.4% | 1.9 ns |
-| Two banks, one 4-bit lane | 88.1% | 2.7 ns |
-| Plain memory with two read ports | 95.1% | 3.0 ns |
+XOR wins when a job mixes masks 1 and 2, such as reading 8 rows of 2 bytes by row and then by column: 16 clocks, against 24 for parity.
 
-XOR helps when data is read in two directions, and hurts on other patterns. At 16 bytes, banking saves almost no area over a plain two-read memory, which never has to wait. Synthesis of the memory alone puts the saving at about 2% for 16 bytes and 10% for 64.
+Trial layouts for one IHP 27a tile, at 50 MHz. The rows used different synthesis settings, so they are not a like-for-like comparison yet:
+
+| Version | Setting | Tile used | Slack, slow corner |
+|---|---|---|---|
+| Two banks (this design) | AREA 1 | 93.4% | 1.9 ns |
+| Two banks, one 4-bit lane | AREA 0 | 88.1% | 2.7 ns |
+| Plain memory with two read ports | AREA 0 | 95.1% | 3.0 ns |
+
+At 16 bytes, banking saves almost no area over a plain two-read memory, which never has to wait. Synthesis of the memory alone puts the saving at about 2% for 16 bytes and 10% for 64.
 
 ## Run the tests
 
