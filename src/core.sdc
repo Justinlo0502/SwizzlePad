@@ -1,7 +1,17 @@
 # Host clock, ring, and the pair of core clocks. ck is the same edge as cke, later.
 # The ring sets the real speed, so this only guides the layout.
 set core_period 12.0
-set gap 2.0
+# The gap is made of delay cells, so it changes with the corner. These are the shortest
+# setting (00) measured on a finished layout, rounded down. Signoff names the corner. The
+# layout tools see all corners at once, so they get a value close to the slow one.
+set gap 1.5
+if {[info exists ::env(_CURRENT_CORNER_NAME)]} {
+    switch -glob $::env(_CURRENT_CORNER_NAME) {
+        *slow* { set gap 1.6 }
+        *typ*  { set gap 1.0 }
+        *fast* { set gap 0.68 }
+    }
+}
 create_clock -name clk  -period 20.0 [get_ports clk]
 create_clock -name ring -period $core_period [get_pins u_clk.u_rclk.u/X]
 create_clock -name cke  -period $core_period [get_pins u_clk.u_cke.u/X]

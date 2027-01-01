@@ -25,6 +25,9 @@ endmodule
 module rz_buf (input wire a, output wire x);
   assign #0.10 x = a;
 endmodule
+module rz_and (input wire a, input wire b, output wire x);
+  assign x = a & b;
+endmodule
 module rz_mux (input wire a0, input wire a1, input wire s, output wire x);
   assign #0.10 x = s ? a1 : a0;
 endmodule
@@ -46,6 +49,9 @@ module rz_nand (input wire a, input wire b, output wire y);
 endmodule
 module rz_buf (input wire a, output wire x);
   (* keep *) sg13cmos5l_buf_2 u (.A(a), .X(x));
+endmodule
+module rz_and (input wire a, input wire b, output wire x);
+  (* keep *) sg13cmos5l_and2_1 u (.A(a), .B(b), .X(x));
 endmodule
 module rz_mux (input wire a0, input wire a1, input wire s, output wire x);
   (* keep *) sg13cmos5l_mux2_1 u (.A0(a0), .A1(a1), .S(s), .X(x));

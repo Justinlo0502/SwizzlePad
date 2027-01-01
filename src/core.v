@@ -78,8 +78,17 @@ module core (
 `endif
 
   wire taken  = ex_v & ex_bnz & (a != 8'd0);
-  wire replay = err & ex_v & ex_spec;
-  wire halt   = ex_v & ~ex_bnz & ~ex_we & ~replay;
+  wire replay = err & ex_spec;   // ex_spec implies ex_v. This has only the cke-to-ck gap to settle.
+  wire halt   = ex_v & ~ex_bnz & ~ex_we;
+  // Everything that does not need replay is worked out first, and replay goes through the last gate.
+  wire flush  = taken | halt | done;
+  wire [3:0] pc_n = taken ? b[3:0] : stall ? pc : pc + 4'd1;
+  // Fixed gates, so synthesis cannot fold replay back into the slow logic to save area.
+  wire id_v_n, ex_v_n, ex_spec_n;
+  rz_and u_kid (.a(~flush),                          .b(~replay), .x(id_v_n));
+  rz_and u_kex (.a(id_v & ~flush & ~stall),          .b(~replay), .x(ex_v_n));
+  rz_and u_ksp (.a(id_v & ~flush & dep & spec),      .b(~replay), .x(ex_spec_n));
+  reg  err_q;   // the error counter can lag by a cycle, which keeps its load off err
 
   // ---- early sample and the check, both on cke
   always @(posedge cke or negedge crst_n)
@@ -97,27 +106,26 @@ module core (
       id_v <= 0; ex_v <= 0; wb_v <= 0;
       ex_op <= 0; ex_we <= 0; ex_bnz <= 0; ex_spec <= 0; wb_we <= 0;
       ex_rd <= 0; wb_rd <= 0;
-      done <= 0; errs <= 0; div <= 0;
+      done <= 0; errs <= 0; div <= 0; err_q <= 0;
     end else begin
       div <= div + 6'd1;
-      if (err & ~&errs) errs <= errs + 8'd1;
-      if (halt) done <= 1'b1;
+      err_q <= err;
+      if (err_q & ~&errs) errs <= errs + 8'd1;
+      if (halt & ~replay) done <= 1'b1;
 
       // fetch
-      if (replay)      pc <= ex_pc;
-      else if (taken)  pc <= b[3:0];
-      else if (!stall) pc <= pc + 4'd1;
+      pc <= replay ? ex_pc : pc_n;
       if (!stall) begin ir <= instr; id_pc <= pc; end
-      id_v <= ~(replay | taken | halt | done);   // a stalled instruction stays valid
+      id_v <= id_v_n;   // a stalled instruction stays valid
 
       // decode -> execute
-      ex_v    <= id_v & ~(replay | taken | halt | done | stall);
+      ex_v    <= ex_v_n;
       ex_op   <= is_ldi ? MOV : ir[6:4];
       ex_we   <= is_ldi | (is_alu & ~is_hlt);
       ex_bnz  <= is_bnz;
       ex_rd   <= sa;
       ex_pc   <= id_pc;
-      ex_spec <= dep;
+      ex_spec <= ex_spec_n;
 
       // execute -> write back
       wb_v  <= ex_v & ~replay;
