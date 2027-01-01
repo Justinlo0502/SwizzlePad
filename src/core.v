@@ -88,6 +88,8 @@ module core (
   rz_and u_kid (.a(~flush),                          .b(~replay), .x(id_v_n));
   rz_and u_kex (.a(id_v & ~flush & ~stall),          .b(~replay), .x(ex_v_n));
   rz_and u_ksp (.a(id_v & ~flush & dep & spec),      .b(~replay), .x(ex_spec_n));
+  wire [3:0] pc_d;
+  rz_mux u_pc [3:0] (.a0(pc_n), .a1(ex_pc), .s(replay), .x(pc_d));
   reg  err_q;   // the error counter can lag by a cycle, which keeps its load off err
 
   // ---- early sample and the check, both on cke
@@ -114,7 +116,7 @@ module core (
       if (halt & ~replay) done <= 1'b1;
 
       // fetch
-      pc <= replay ? ex_pc : pc_n;
+      pc <= pc_d;
       if (!stall) begin ir <= instr; id_pc <= pc; end
       id_v <= id_v_n;   // a stalled instruction stays valid
 
