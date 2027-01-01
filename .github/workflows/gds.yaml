@@ -18,11 +18,19 @@ jobs:
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
 
-      - name: Show layout results
+      - name: Show layout results and measure the late-save gap
         if: always()
         run: |
-          cat runs/wokwi/final/metrics.csv | grep -E 'utilization|slack|violation|antenna|area' || true
-          find runs/wokwi -name '*.log' -path '*[Ss]ta*' | head -40
+          grep -E 'utilization|timing__|antenna|instance__area|lvs|drc' runs/wokwi/final/metrics.csv || true
+          find runs/wokwi/final -name '*.spef' -o -name '*.nl.v'
+          for c in typ_1p20V_25C slow_1p08V_125C fast_1p32V_m40C; do
+            echo "##### $c"
+            docker run --rm -v "$HOME:$HOME" -v "$PWD:$PWD" -w "$PWD" \
+              -e LIB="$(find -L "$PDK_ROOT" -name "sg13cmos5l_stdcell_$c.lib" | head -1)" \
+              -e NETLIST="$(ls runs/wokwi/final/nl/*.v)" \
+              -e SPEF="$(find runs/wokwi/final/spef -name '*.spef' | head -1)" \
+              ghcr.io/librelane/librelane:3.1.0 sta -exit test/gap.tcl || true
+          done
 
   precheck:
     needs: gds

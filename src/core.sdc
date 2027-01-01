@@ -1,5 +1,6 @@
 # Host clock, ring, and the pair of core clocks. ck is the same edge as cke, later.
-set core_period 9.0
+# The ring sets the real speed, so this only guides the layout.
+set core_period 12.0
 set gap 2.0
 create_clock -name clk  -period 20.0 [get_ports clk]
 create_clock -name ring -period $core_period [get_pins u_clk.u_rclk.u/X]
