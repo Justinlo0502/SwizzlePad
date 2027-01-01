@@ -2,10 +2,10 @@
 set core_period 9.0
 set gap 2.0
 create_clock -name clk  -period 20.0 [get_ports clk]
-create_clock -name ring -period $core_period [get_pins u_clk.u_ring.u/Y]
-create_clock -name cke  -period $core_period [get_pins u_clk.u_sel.u/X]
+create_clock -name ring -period $core_period [get_pins u_clk.u_rclk.u/X]
+create_clock -name cke  -period $core_period [get_pins u_clk.u_cke.u/X]
 create_clock -name ck   -period $core_period -waveform [list $gap [expr {$gap + $core_period / 2}]] \
-    [get_pins u_clk.u_ck.u/X]
+    [get_pins u_clk.u_ckb.u/X]
 set_propagated_clock [all_clocks]
 set_clock_groups -asynchronous -group {clk} -group {ring} -group {cke ck}
 set_clock_uncertainty 0.15 [all_clocks]
