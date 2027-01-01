@@ -51,6 +51,22 @@ Put a command on `uio[2:0]` and its data on `ui` for one `clk` cycle. Keep the d
 
 With the core stopped, `ui[2:0]` selects what `uo` shows: registers 0 to 3, error count (4), speed code (5).
 
+## Layout results so far
+
+Commit 8ea7cbf fills 87% of the tile with no routing, DRC or LVS errors. These are estimates from the
+finished layout with its real wiring, at the shortest gap setting but one (01). Nothing is measured.
+
+| Clock period in ns | Fast chip, cold | Typical | Slow chip, hot |
+|---|---|---|---|
+| First errors can start | 3.4 | 5.1 | 8.1 |
+| Late sample still good down to | 1.9 | 3.0 | 4.7 |
+| Comparison still works down to | 2.2 | 3.3 | 5.3 |
+
+**The main weakness.** The gap costs time. A processor of the same kind without the early sample would
+need about 3.3 ns on a typical chip and 5.3 ns on a slow one. Built the usual way it would run at 5.3 ns
+everywhere. So this design gains little on a typical chip, gains on a fast one and loses on a slow one.
+A slower ALU operation or a shorter gap would improve that.
+
 ## Limits to know about
 
 - If the clock is pushed far past the first errors, the late sample is wrong too, and nothing notices.
