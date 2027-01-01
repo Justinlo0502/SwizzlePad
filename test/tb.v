@@ -1,37 +1,40 @@
-`default_nettype none
 `timescale 1ns / 1ps
-
-/* This testbench just instantiates the module and makes some convenient wires
-   that can be driven / tested by the cocotb test.py.
-*/
+`default_nettype none
 module tb ();
-
-  // Dump the signals to a FST file. You can view it with gtkwave or surfer.
   initial begin
     $dumpfile("tb.fst");
     $dumpvars(0, tb);
     #1;
   end
-
-  // Wire up the inputs and outputs:
-  reg clk;
-  reg rst_n;
-  reg ena;
-  reg [7:0] ui_in;
-  reg [7:0] uio_in;
-  wire [7:0] uo_out;
-  wire [7:0] uio_out;
-  wire [7:0] uio_oe;
-
-  tt_um_swizzlepad user_project (
-      .ui_in  (ui_in),    // Dedicated inputs
-      .uo_out (uo_out),   // Dedicated outputs
-      .uio_in (uio_in),   // IOs: Input path
-      .uio_out(uio_out),  // IOs: Output path
-      .uio_oe (uio_oe),   // IOs: Enable path (active high: 0=input, 1=output)
-      .ena    (ena),      // enable - goes high when design is selected
-      .clk    (clk),      // clock
-      .rst_n  (rst_n)     // not reset
-  );
-
+  reg clk, rst_n, ena;
+  reg  [7:0] ui_in, uio_in;
+  wire [7:0] uo_out, uio_out, uio_oe;
+  tt_um_razorcpu user_project (
+      .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in), .uio_out(uio_out),
+      .uio_oe(uio_oe), .ena(ena), .clk(clk), .rst_n(rst_n));
 endmodule
+
+`ifdef RTL_SIM
+// Data-dependent ALU delay. Until the result settles the output is wrong on purpose.
+module alu_delay (input wire [2:0] op, input wire [7:0] a, input wire [7:0] b,
+                  input wire [7:0] y_f, output reg [7:0] y);
+  real scale = 1.0;            // tests change this to model a slower or faster chip
+  real d;
+  reg  [7:0] val [0:15];
+  reg  [3:0] n = 0, arrived = 0;
+  integer i;
+  always @(op, a, b, y_f) begin
+    d = 0.6;                                             // register and decode
+    case (op)
+      3'd0, 3'd1: d = d + 1.8;
+      3'd4:       d = d + 2.0 + 0.35 * $countones(a) ;   // 2.0 to 4.8 ns
+      default:    d = d + 0.5;
+    endcase
+    n = n + 1;
+    val[n] = y_f;
+    y = y_f ^ 8'h5a;
+    arrived <= #(d * scale) n;
+  end
+  always @(arrived) if (arrived == n) y = val[n];
+endmodule
+`endif

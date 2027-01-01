@@ -1,0 +1,22 @@
+# Host clock, ring, and the pair of core clocks. ck is the same edge as cke, later.
+set core_period 9.0
+set gap 2.0
+create_clock -name clk  -period 20.0 [get_ports clk]
+create_clock -name ring -period $core_period [get_pins u_clk.u_ring.u/Y]
+create_clock -name cke  -period $core_period [get_pins u_clk.u_sel.u/X]
+create_clock -name ck   -period $core_period -waveform [list $gap [expr {$gap + $core_period / 2}]] \
+    [get_pins u_clk.u_ck.u/X]
+set_propagated_clock [all_clocks]
+set_clock_groups -asynchronous -group {clk} -group {ring} -group {cke ck}
+set_clock_uncertainty 0.15 [all_clocks]
+set_clock_transition 0.15 [all_clocks]
+set data_in [get_ports {ui_in[*] uio_in[*]}]
+set_input_delay 4.0 -clock clk $data_in
+set_input_delay 4.0 -clock clk [get_ports {rst_n ena}]
+set_output_delay 4.0 -clock clk [all_outputs]
+set_false_path -from [get_ports rst_n]
+set_driving_cell -lib_cell sg13cmos5l_buf_4 -pin X [all_inputs]
+set_load 0.006 [all_outputs]
+set_max_fanout 10 [current_design]
+set_timing_derate -early 0.95
+set_timing_derate -late 1.05

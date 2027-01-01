@@ -18,6 +18,12 @@ jobs:
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
 
+      - name: Show layout results
+        if: always()
+        run: |
+          cat runs/wokwi/final/metrics.csv | grep -E 'utilization|slack|violation|antenna|area' || true
+          find runs/wokwi -name '*.log' -path '*[Ss]ta*' | head -40
+
   precheck:
     needs: gds
     runs-on: ubuntu-26.04

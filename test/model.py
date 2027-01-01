@@ -1,35 +1,38 @@
-"""Independent reference model: plain Python, no knowledge of the RTL structure."""
+"""Reference model: runs one instruction at a time, with no pipeline."""
+
+ADD, SUB, AND, XOR, MUL, MOV, SHR, HLT = range(8)
 
 
-def int4(n):
-    n &= 15
-    return n - 16 if n & 8 else n
+def alu(op, d, s):
+    return op << 4 | d << 2 | s
 
 
-def dot(x, y):
-    """Two-lane INT4 dot product of two bytes."""
-    return int4(x) * int4(y) + int4(x >> 4) * int4(y >> 4)
+def ldi(d, imm):
+    return 0x80 | d << 4 | imm
 
 
-def pairs(mask):
-    """The 8 address pairs of a run. Mask 0 squares the even addresses."""
-    if mask == 0:
-        return [(a, a) for a in range(0, 16, 2)]
-    low = mask & -mask
-    return [(a, a ^ mask) for a in range(16) if not a & low]
+def bnz(s, target):
+    return 0xC0 | s << 4 | target
 
 
-def bank(addr, xor_map):
-    return (addr & 1) ^ ((addr >> 1) & 1 if xor_map else 0)
+HALT = alu(HLT, 0, 0)
 
 
-def steps(mask, xor_map, serial):
-    n = 0
-    for a, b in pairs(mask):
-        conflict = a != b and (serial or bank(a, xor_map) == bank(b, xor_map))
-        n += 2 if conflict else 1
-    return n
-
-
-def total(image, mask):
-    return sum(dot(image[a], image[b]) for a, b in pairs(mask))
+def run(prog, regs=(0, 0, 0, 0), max_steps=5000):
+    """Returns the registers, or None if the program does not halt in time."""
+    r, pc = list(regs), 0
+    for _ in range(max_steps):
+        i = prog[pc]
+        pc = (pc + 1) & 15
+        if i >> 6 == 2:
+            r[i >> 4 & 3] = i & 15
+        elif i >> 6 == 3:
+            if r[i >> 4 & 3]:
+                pc = i & 15
+        else:
+            op, d, s = i >> 4, i >> 2 & 3, i & 3
+            a, b = r[d], r[s]
+            if op == HLT:
+                return r
+            r[d] = [a + b, a - b, a & b, a ^ b, a * b, b, a >> 1][op] & 255
+    return None
