@@ -14,22 +14,39 @@ proc ff {net pin} {
       if {[get_property [get_nets -of_objects $p] full_name] eq $net} { return [get_pins "[get_property $c full_name]/$pin"] } } } } }
   error "no flip-flop drives $net"
 }
-proc show {title args} { puts "=== $title"; report_checks {*}$args -format full_clock_expanded -digits 3 }
-# Ring mode, then each of the four gap settings.
-proc setbit {net v} { set_case_analysis $v [ff $net Q] }
-setbit mode\[0\] 0
+proc slack {args} {
+  set worst 1e9
+  foreach pe [find_timing_paths -path_delay max {*}$args] {
+    set v [get_property $pe slack]
+    if {$v < $worst} { set worst $v }
+  }
+  return $worst
+}
+proc ffs {net bits pin} {
+  set l {}
+  foreach b $bits { if {![catch {ff "$net\[$b\]" $pin} p]} { lappend l $p } }
+  return $l
+}
+# Every path is checked against one 20 ns period, so:
+#   a normal path needs a period of (20 - slack)
+#   a path from a cke sample to the ck edge that follows has (slack - 20) to spare
+set all {0 1 2 3 4 5 6 7}
+foreach u {u_sel u_ck} { set_case_analysis 0 [get_pins u_clk.$u.u/S] }
 foreach {hi lo} {0 0  0 1  1 0  1 1} {
-  setbit mode\[5\] $hi
-  setbit mode\[4\] $lo
-  show "gap $hi$lo early-to-operand" -path_delay max -from [ff u_core.early\[7\] CLK]
+  set_case_analysis $hi [get_pins u_clk.u_m2.u/S]
+  set_case_analysis $lo [get_pins u_clk.u_m1.u/S]
+  set ab [concat [ffs u_core.a $all D] [ffs u_core.b $all D]]
+  set fwd 1e9
+  foreach e [ffs u_core.early $all CLK] {
+    foreach d $ab { set v [slack -from $e -to $d]; if {$v < $fwd} { set fwd $v } }
+  }
+  set rep [slack -from [ff u_core.err CLK]]
+  set te 0; set tl 0; set tc 0
+  foreach d [ffs u_core.early $all D] { set v [expr {20 - [slack -to $d]}]; if {$v > $te} { set te $v } }
+  foreach d [ffs u_core.late $all D]  { set v [expr {20 - [slack -to $d]}]; if {$v > $tl} { set tl $v } }
+  set tc [expr {20 - [slack -to [ff u_core.err D]]}]
+  puts [format "gap %s%s: forward spare %.2f, replay spare %.2f | period: early ok %.2f, late ok %.2f, compare %.2f" \
+    $hi $lo [expr {$fwd - 20}] [expr {$rep - 20}] $te $tl $tc]
 }
-setbit mode\[5\] 0
-setbit mode\[4\] 0
-foreach i {6 7} {
-  show "ALU to early $i" -path_delay max -to [ff u_core.early\[$i\] D]
-  show "ALU to late $i" -path_delay max -to [ff u_core.late\[$i\] D]
-}
-show "replay decision" -path_delay max -from [ff u_core.err CLK]
-show "compare" -path_delay max -to [ff u_core.err D]
-show "fetch" -path_delay max -to [ff u_core.ir\[0\] D]
-show "next pc" -path_delay max -to [ff u_core.pc\[3\] D]
+puts "slowest other paths from ck (20 - slack is the period they need)"
+report_checks -path_delay max -format end -group_count 60 -unique_paths_to_endpoint

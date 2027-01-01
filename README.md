@@ -1,64 +1,64 @@
-# SwizzlePad
+# Self-tuning processor
 
-A 16-byte, two-bank memory feeding a small multiply-accumulate unit, designed for one Tiny Tapeout tile on IHP 27a. Load 16 bytes once, and the chip works through pairs of them by itself, then reports the result and how many clocks it took.
+An 8-bit processor for one Tiny Tapeout tile (IHP 27a, SG13CMOS5L) that finds its own top speed.
+It runs until results start coming out wrong, fixes the affected instructions, and backs off.
 
-**Status:** the RTL passes simulation and a trial layout. Nothing has been submitted or built in silicon, and there is no FPGA result yet.
+This branch replaces the SwizzlePad memory, which is still on `main`. The module is called
+`tt_um_razorcpu` for now, after [Razor](https://pages.cs.wisc.edu/~markhill/restricted/micro2003_razor.pdf),
+the 2003 research it is based on. Nothing has been submitted or fabricated.
 
-## System
+## How it works
 
-![System block diagram](docs/diagrams/system.svg)
+The core has four stages: fetch, decode, execute, write back. Two clocks come from the same edge:
 
-## Core
+- `cke` samples the ALU result **early**.
+- `ck` runs everything else, and samples the same result again a little **later**.
 
-Each bank reads one byte per clock. A pair takes one clock if its bytes are in different banks, and two if they share one.
+The next instruction uses the early sample straight away. During the following cycle the two
+samples are compared. If they differ and the next instruction used the early one, that instruction
+is thrown away and run again with the late sample, which costs three cycles. The late sample is the
+only one ever written to a register.
 
-![Core block diagram](docs/diagrams/core.svg)
-
-One mode bit, set at load time, picks the bank for each address:
-
-| Mode | Bank |
+| File | Contents |
 |---|---|
-| 0, parity | `a[0]` |
-| 1, XOR | `a[0] ^ a[1]` |
+| `src/core.v` | pipeline, early and late samples, replay |
+| `src/clkgen.v` | ring oscillator, `cke`/`ck` pair, clock gates |
+| `src/project.v` | host commands, 16-byte program, speed tuner |
+| `src/cells.v` | library cells used directly, with simulation models |
+| `src/core.sdc` | clock constraints |
+| `test/gap.tcl` | measures the early/late gap on the finished layout |
 
-Each byte holds two signed 4-bit numbers. A pair adds `lo*lo + hi*hi` to a 16-bit result.
+## Instructions
 
-![Dot-product unit](docs/diagrams/mac.svg)
+| Encoding | Instruction |
+|---|---|
+| `0ooo ddss` | `d = d op s`; ops 0 to 7 are ADD, SUB, AND, XOR, MUL (low byte), MOV, SHR (`d >> 1`), HALT |
+| `10dd iiii` | `d = i` |
+| `11ss tttt` | branch to `t` if `s` is not zero |
 
-Each diagram has an editable `.drawio` file in [docs/diagrams](docs/diagrams). Commands and pins are in [docs/info.md](docs/info.md).
+## Host interface
 
-## Results so far
+Put a command on `uio[2:0]` and its data on `ui` for one `clk` cycle. Keep the data steady for the whole cycle.
 
-Clocks to process 8 byte pairs, from RTL simulation. The two bytes of each pair are `mask` apart, so the two low bits of the mask decide which mapping is faster.
+| Command | Action |
+|---|---|
+| 1 | write the next program byte |
+| 2 | mode: bit 0 use the host clock, 1 forward early results, 2 force errors, 3 tuner on, 5:4 gap |
+| 3 | speed code, 0 (fastest) to 31 |
+| 4 | fastest code the tuner may choose |
+| 5, 6 | start, stop |
+| 7 | rewind to program address 0 |
 
-| Low bits of mask | Masks | Parity | XOR | Better |
-|---|---|---|---|---|
-| `01` | 1, 5, 9, 13 | 8 | 8 | tie |
-| `10` | 2, 6, 10, 14 | 16 | 8 | XOR |
-| `11` | 3, 7, 11, 15 | 8 | 16 | parity |
-| `00` | 4, 8, 12 | 16 | 16 | tie |
+With the core stopped, `ui[2:0]` selects what `uo` shows: registers 0 to 3, error count (4), speed code (5).
 
-Over all 15 masks, both mappings take 176 clocks. Reading one byte at a time takes 240. A plain memory with two read ports would take 120, because it never waits. That last figure follows from the design and was not simulated.
+## Limits to know about
 
-XOR wins when a job mixes masks 1 and 2, such as reading 8 rows of 2 bytes by row and then by column: 16 clocks, against 24 for parity.
+- If the clock is pushed far past the first errors, the late sample is wrong too, and nothing notices.
+- Only the ALU result is checked. Fetch, branches and the comparison itself must stay faster than it.
+- The tuner sees only the errors its program causes. A program that rarely uses slow instructions can
+  mislead it, so set the limit (command 4).
+- An early sample taken exactly as the result changes can settle slowly. This is not handled yet.
 
-Trial layouts for one IHP 27a tile at 50 MHz, with the same settings:
+## Testing
 
-| Version | Tile used | Setup slack, slow corner |
-|---|---|---|
-| Two banks (this design) | 81.5% | 1.0 ns |
-| Plain memory with two read ports | 74.7% | 4.5 ns |
-
-At 16 bytes, the plain two-read memory is smaller and faster, and it never has to wait. It was laid out without the one-read-at-a-time mode, which accounts for part of the difference. This chip compares the two bank mappings. It does not claim that banking is the best choice at this size.
-
-Banking should do better in larger memories. In an earlier synthesis of the memory alone, without clock gating, it saved about 2% at 16 bytes and 10% at 64.
-
-## Run the tests
-
-```
-cd test
-pip install -r requirements.txt
-make
-```
-
-This needs Icarus Verilog. The `gds` workflow runs the layout, Tiny Tapeout's checks and the gate-level test on each push.
+`cd test && make` runs the simulation. It uses made-up ALU and ring delays, so it checks behaviour, not real speed.
