@@ -1,6 +1,6 @@
 """Reference model: runs one instruction at a time, with no pipeline."""
 
-ADD, SUB, AND, XOR, MUL, MOV, SHR, HLT = range(8)
+ADD, SUB, AND, XOR, MUL, MOV, SHR, MLH = range(8)
 
 
 def alu(op, d, s):
@@ -15,7 +15,7 @@ def bnz(s, target):
     return 0xC0 | s << 4 | target
 
 
-HALT = alu(HLT, 0, 0)
+HALT = alu(MOV, 0, 0)
 
 
 def run(prog, regs=(0, 0, 0, 0), max_steps=5000):
@@ -32,7 +32,7 @@ def run(prog, regs=(0, 0, 0, 0), max_steps=5000):
         else:
             op, d, s = i >> 4, i >> 2 & 3, i & 3
             a, b = r[d], r[s]
-            if op == HLT:
+            if op == MOV and d == s:
                 return r
-            r[d] = [a + b, a - b, a & b, a ^ b, a * b, b, a >> 1][op] & 255
+            r[d] = [a + b, a - b, a & b, a ^ b, a * b, b, a >> 1, a * b >> 8][op] & 255
     return None

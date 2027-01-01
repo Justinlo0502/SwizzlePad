@@ -12,7 +12,8 @@ create_clock -name ck   -period $core_period -waveform [list $gap [expr {$gap + 
 set_clock_sense -stop_propagation -clocks clk [get_pins u_pg.u/GCLK]
 set_propagated_clock [all_clocks]
 set_clock_groups -asynchronous -group {clk} -group {ring} -group {cke ck}
-set_clock_uncertainty 0.15 [all_clocks]
+set_clock_uncertainty -setup 0.15 [all_clocks]
+set_clock_uncertainty -hold 0.10 [all_clocks]
 set_clock_transition 0.15 [all_clocks]
 set data_in [get_ports {ui_in[*] uio_in[*]}]
 set_input_delay 4.0 -clock clk $data_in

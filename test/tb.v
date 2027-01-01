@@ -27,6 +27,7 @@ module alu_delay (input wire [2:0] op, input wire [7:0] a, input wire [7:0] b,
     d = 0.6;                                             // register and decode
     case (op)
       3'd0, 3'd1: d = d + 1.8;
+      3'd7:       d = d + 3.0 + 0.35 * $countones(a);   // high byte, up to 5.8 ns
       3'd4:       d = d + 2.0 + 0.35 * $countones(a) ;   // 2.0 to 4.8 ns
       default:    d = d + 0.5;
     endcase

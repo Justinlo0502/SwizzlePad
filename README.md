@@ -32,7 +32,7 @@ only one ever written to a register.
 
 | Encoding | Instruction |
 |---|---|
-| `0ooo ddss` | `d = d op s`; ops 0 to 7 are ADD, SUB, AND, XOR, MUL (low byte), MOV, SHR (`d >> 1`), HALT |
+| `0ooo ddss` | `d = d op s`; ops 0 to 7 are ADD, SUB, AND, XOR, MUL (low byte), MOV, SHR (`d >> 1`), MULH (high byte). `MOV d,d` halts |
 | `10dd iiii` | `d = i` |
 | `11ss tttt` | branch to `t` if `s` is not zero |
 

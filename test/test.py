@@ -5,7 +5,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
-from model import ADD, HALT, MOV, MUL, SHR, SUB, XOR, alu, bnz, ldi, run
+from model import ADD, HALT, MLH, MOV, MUL, SHR, SUB, XOR, alu, bnz, ldi, run
 
 PROG, MODE, CODE, LIMIT, START, STOP, REWIND = range(1, 8)
 EXT, SPEC, INJECT, AUTO = 1, 2, 4, 8
@@ -15,11 +15,11 @@ rtl_only = cocotb.test(skip=GATES)
 # r0 accumulates; every step depends on the one before it
 CHAIN = [ldi(0, 1), ldi(1, 15), ldi(2, 7), ldi(3, 15),
          alu(MUL, 2, 1), alu(ADD, 0, 2), alu(MUL, 2, 0), alu(XOR, 0, 2),
-         alu(SHR, 2, 0), alu(ADD, 2, 1), ldi(1, 1), alu(SUB, 3, 1),
+         alu(MLH, 2, 0), alu(ADD, 2, 1), ldi(1, 1), alu(SUB, 3, 1),
          alu(MOV, 1, 3), bnz(3, 4), HALT, HALT]
 # The same work for ever, for the tuner. 0xFF * x is the slowest multiply here.
 FOREVER = [ldi(0, 1), ldi(1, 0), alu(SUB, 1, 0), alu(MOV, 2, 1),
-           alu(MUL, 2, 1), alu(ADD, 2, 0), alu(MOV, 3, 1), alu(MUL, 3, 2),
+           alu(MUL, 2, 1), alu(ADD, 2, 0), alu(MOV, 3, 1), alu(MLH, 3, 2),
            alu(ADD, 3, 0), bnz(1, 3)] + [HALT] * 6
 
 
@@ -86,8 +86,8 @@ def random_prog(rng):
     """Random straight-line code with one counted loop, always halting."""
     while True:
         p = [rng.choice([ldi(rng.randrange(4), rng.randrange(16)),
-                         alu(rng.randrange(7), rng.randrange(4), rng.randrange(4)),
-                         alu(rng.randrange(7), rng.randrange(4), rng.randrange(4)),
+                         alu(rng.randrange(8), rng.randrange(4), rng.randrange(4)),
+                         alu(rng.randrange(8), rng.randrange(4), rng.randrange(4)),
                          bnz(rng.randrange(4), rng.randrange(16))])
              for _ in range(15)] + [HALT]
         if run(p, max_steps=400) is not None:

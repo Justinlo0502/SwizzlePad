@@ -20,7 +20,7 @@ module core (
     output wire [31:0] regs
 );
   localparam ADD = 3'd0, SUB = 3'd1, AND = 3'd2, XOR = 3'd3,
-             MUL = 3'd4, MOV = 3'd5, SHR = 3'd6, HLT = 3'd7;
+             MUL = 3'd4, MOV = 3'd5, SHR = 3'd6, MLH = 3'd7;
   wire crst_n = rst_n & run_n;
 
   reg  [3:0] pc, id_pc, ex_pc;
@@ -36,10 +36,11 @@ module core (
   assign pc_o = pc;
   assign regs = {r[3], r[2], r[1], r[0]};
 
-  // ---- decode: 0ooo ddss ALU, 10dd iiii LDI, 11ss tttt BNZ
+  // ---- decode: 0ooo ddss ALU, 10dd iiii LDI, 11ss tttt BNZ. MOV d,d is HALT.
   wire       is_ldi = ir[7:6] == 2'b10;
   wire       is_bnz = ir[7:6] == 2'b11;
   wire       is_alu = ~ir[7];
+  wire       is_hlt = is_alu & (ir[6:4] == MOV) & (ir[3:2] == ir[1:0]);
   wire [1:0] sa = ir[7] ? ir[5:4] : ir[3:2];
   wire [1:0] sb = ir[1:0];
   wire       use_a = ~is_ldi;
@@ -57,13 +58,15 @@ module core (
   wire [7:0] nb = ~use_b ? {4'b0, ir[3:0]} : hb ? early : rb;
 
   // ---- execute
-  reg  [7:0] y_f;
+  reg  [7:0]  y_f;
+  wire [15:0] prod = a * b;
   always @* case (ex_op)
     ADD: y_f = a + b;
     SUB: y_f = a - b;
     AND: y_f = a & b;
     XOR: y_f = a ^ b;
-    MUL: y_f = a * b;
+    MUL: y_f = prod[7:0];
+    MLH: y_f = prod[15:8];
     SHR: y_f = {1'b0, a[7:1]};
     default: y_f = b;
   endcase
@@ -76,7 +79,7 @@ module core (
 
   wire taken  = ex_v & ex_bnz & (a != 8'd0);
   wire replay = err & ex_v & ex_spec;
-  wire halt   = ex_v & ~ex_bnz & (ex_op == HLT) & ~replay;
+  wire halt   = ex_v & ~ex_bnz & ~ex_we & ~replay;
 
   // ---- early sample and the check, both on cke
   always @(posedge cke or negedge crst_n)
@@ -110,7 +113,7 @@ module core (
       // decode -> execute
       ex_v    <= id_v & ~(replay | taken | halt | done | stall);
       ex_op   <= is_ldi ? MOV : ir[6:4];
-      ex_we   <= is_ldi | (is_alu & (ir[6:4] != HLT));
+      ex_we   <= is_ldi | (is_alu & ~is_hlt);
       ex_bnz  <= is_bnz;
       ex_rd   <= sa;
       ex_pc   <= id_pc;
