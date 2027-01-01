@@ -7,6 +7,9 @@ create_clock -name ring -period $core_period [get_pins u_clk.u_rclk.u/X]
 create_clock -name cke  -period $core_period [get_pins u_clk.u_cke.u/X]
 create_clock -name ck   -period $core_period -waveform [list $gap [expr {$gap + $core_period / 2}]] \
     [get_pins u_clk.u_ckb.u/X]
+# The program latches are only written by the host, which holds the data steady for the whole
+# pulse. They do not need a balanced clock tree, which would cost about 15% of the tile.
+set_clock_sense -stop_propagation -clocks clk [get_pins u_pg.u/GCLK]
 set_propagated_clock [all_clocks]
 set_clock_groups -asynchronous -group {clk} -group {ring} -group {cke ck}
 set_clock_uncertainty 0.15 [all_clocks]
