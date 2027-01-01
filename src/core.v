@@ -89,7 +89,7 @@ module core (
   rz_and u_kex (.a(id_v & ~flush & ~stall),          .b(~replay), .x(ex_v_n));
   rz_and u_ksp (.a(id_v & ~flush & dep & spec),      .b(~replay), .x(ex_spec_n));
   wire [3:0] pc_d;
-  rz_mux u_pc [3:0] (.a0(pc_n), .a1(ex_pc), .s(replay), .x(pc_d));
+  rz_mux u_pc [3:0] (.a0(ex_pc), .a1(pc_n), .s(~replay), .x(pc_d));   // one gate fewer than .s(replay)
   reg  err_q;   // the error counter can lag by a cycle, which keeps its load off err
 
   // ---- early sample and the check, both on cke
