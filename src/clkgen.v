@@ -44,7 +44,7 @@ module clkgen (
 
   // ck = cke delayed by delta (ring), or inverted (host clock).
   wire d0, d1, d1s, d2, d2s, n;
-  rz_line #(0, 4) u_d0 (.a(cke_raw), .x(d0));
+  rz_line #(0, 2) u_d0 (.a(cke_raw), .x(d0));
   rz_line #(0, 1) u_d1 (.a(d0), .x(d1s));
   rz_mux  u_m1 (.a0(d0), .a1(d1s), .s(delta[0]), .x(d1));
   rz_line #(0, 2) u_d2 (.a(d1), .x(d2s));

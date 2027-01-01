@@ -15,9 +15,21 @@ proc ff {net pin} {
   error "no flip-flop drives $net"
 }
 proc show {title args} { puts "=== $title"; report_checks {*}$args -format full_clock_expanded -digits 3 }
-foreach i {0 7} {
-  show "ALU to early $i" -path_delay max -to [ff u_core.early\[$i\] D]
-  show "ALU to late $i"  -path_delay max -to [ff u_core.late\[$i\] D]
+# Ring mode, then each of the four gap settings.
+proc setbit {net v} { set_case_analysis $v [ff $net Q] }
+setbit mode\[0\] 0
+foreach {hi lo} {0 0  0 1  1 0  1 1} {
+  setbit mode\[5\] $hi
+  setbit mode\[4\] $lo
+  show "gap $hi$lo early-to-operand" -path_delay max -from [ff u_core.early\[7\] CLK]
 }
-show "early to operand, shortest lead" -path_delay max -from [ff u_core.early\[0\] CLK]
-show "early to operand, hold view" -path_delay min -from [ff u_core.early\[0\] CLK]
+setbit mode\[5\] 0
+setbit mode\[4\] 0
+foreach i {6 7} {
+  show "ALU to early $i" -path_delay max -to [ff u_core.early\[$i\] D]
+  show "ALU to late $i" -path_delay max -to [ff u_core.late\[$i\] D]
+}
+show "replay decision" -path_delay max -from [ff u_core.err CLK]
+show "compare" -path_delay max -to [ff u_core.err D]
+show "fetch" -path_delay max -to [ff u_core.ir\[0\] D]
+show "next pc" -path_delay max -to [ff u_core.pc\[3\] D]
