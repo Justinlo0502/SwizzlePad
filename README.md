@@ -1,11 +1,12 @@
-# Self-tuning processor
+# RazorCPU
 
-An 8-bit processor for one Tiny Tapeout tile (IHP 27a, SG13CMOS5L) that finds its own top speed.
+A self-tuning 8-bit processor for one Tiny Tapeout tile (IHP 27a, SG13CMOS5L) that finds its own top speed.
 It runs until results start coming out wrong, fixes the affected instructions, and backs off.
 
-This branch replaces the SwizzlePad memory, which is still on `main`. The module is called
-`tt_um_razorcpu` for now, after [Razor](https://pages.cs.wisc.edu/~markhill/restricted/micro2003_razor.pdf),
-the 2003 research it is based on. Nothing has been submitted or fabricated.
+It is named after [Razor](https://pages.cs.wisc.edu/~markhill/restricted/micro2003_razor.pdf), the
+2003 research it is based on. This repository was called SwizzlePad and held a banked memory, last
+seen in commit [3c114e7](../../tree/3c114e791623bccabeb991741f862535e363ba5b). Nothing has been
+submitted or fabricated.
 
 ## How it works
 
