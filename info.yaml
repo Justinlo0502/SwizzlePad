@@ -1,6 +1,6 @@
 # Tiny Tapeout project information
 project:
-  title:        "Self-tuning processor"      # Project title
+  title:        "RazorCPU self-tuning processor"      # Project title
   author:       "Justinlo0502"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "8-bit pipelined processor that raises its own clock until results go wrong, then replays the affected instructions"      # One line description of what your project does
