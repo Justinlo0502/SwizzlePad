@@ -1,177 +1,189 @@
-# SPDX-License-Identifier: Apache-2.0
 import os
 import random
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
-import model
+from model import ADD, HALT, MLH, MOV, MUL, SHR, SUB, XOR, alu, bnz, ldi, run
 
-IDLE, RELOAD, WRITE, RUN, READ = 0, 1, 2, 4, 5
-PASSES = [1, 4, 16, 64]
-IMAGES = [
-    [0x10 + a for a in range(16)],
-    [(0xA7 + 0x3D * a) & 0xFF for a in range(16)],
-    [0x88] * 16,  # -8 * -8 in both lanes: largest product
-]
+PROG, MODE, CODE, LIMIT, START, STOP, REWIND = range(1, 8)
+EXT, SPEC, INJECT, AUTO = 1, 2, 4, 8
+GATES = os.environ.get("GATES") == "yes"
+rtl_only = cocotb.test(skip=GATES)
+
+# r0 accumulates; every step depends on the one before it
+CHAIN = [ldi(0, 1), ldi(1, 15), ldi(2, 7), ldi(3, 15),
+         alu(MUL, 2, 1), alu(ADD, 0, 2), alu(MUL, 2, 0), alu(XOR, 0, 2),
+         alu(MLH, 2, 0), alu(ADD, 2, 1), ldi(1, 1), alu(SUB, 3, 1),
+         alu(MOV, 1, 3), bnz(3, 4), HALT, HALT]
+# The same work for ever, for the tuner. 0xFF * x is the slowest multiply here.
+FOREVER = [ldi(0, 1), ldi(1, 0), alu(SUB, 1, 0), alu(MOV, 2, 1),
+           alu(MUL, 2, 1), alu(ADD, 2, 0), alu(MOV, 3, 1), alu(MLH, 3, 2),
+           alu(ADD, 3, 0), bnz(1, 3)] + [HALT] * 6
 
 
-class Pad:
-    """Drives on the falling edge, so the chip samples stable pins on the rising edge."""
-
+class Chip:
     def __init__(self, dut):
         self.dut = dut
 
-    async def start(self):
-        cocotb.start_soon(Clock(self.dut.clk, 20, unit="ns").start())
-        self.dut.ena.value = 1
-        await self.reset()
+    async def reset(self, period=20):
+        d = self.dut
+        cocotb.start_soon(Clock(d.clk, period, unit="ns").start())
+        self.q = period / 4
+        d.ena.value, d.ui_in.value, d.uio_in.value, d.rst_n.value = 1, 0, 0, 0
+        await ClockCycles(d.clk, 4)
+        await FallingEdge(d.clk)
+        d.rst_n.value = 1
+        await self.cmd(0)
 
-    async def reset(self):
-        self.dut.ui_in.value = 0
+    async def cmd(self, c, data=0):
+        # change inputs in the middle of the low phase
+        await FallingEdge(self.dut.clk)
+        await Timer(self.q, unit="ns")
+        self.dut.uio_in.value = c
+        self.dut.ui_in.value = data
+        await FallingEdge(self.dut.clk)
+        await Timer(self.q, unit="ns")
         self.dut.uio_in.value = 0
-        self.dut.rst_n.value = 0
-        for _ in range(3):
-            await FallingEdge(self.dut.clk)
-        self.dut.rst_n.value = 1
-        await FallingEdge(self.dut.clk)
 
-    def flags(self):
-        v = int(self.dut.uio_out.value)
-        return {"ready": v >> 4 & 1, "full": v >> 5 & 1, "err": v >> 7 & 1}
+    async def load(self, prog):
+        await self.cmd(REWIND)
+        await self.cmd(0)
+        for b in prog:
+            await self.cmd(PROG, b)
 
-    async def cmd(self, op, payload=0):
-        self.dut.ui_in.value = payload
-        self.dut.uio_in.value = op
-        await FallingEdge(self.dut.clk)
-        self.dut.uio_in.value = IDLE
+    async def page(self, n):
+        self.dut.ui_in.value = n
+        await Timer(5, unit="ns")
+        return int(self.dut.uo_out.value)
 
-    async def read(self, page):
-        self.dut.ui_in.value = page
-        self.dut.uio_in.value = READ
-        await FallingEdge(self.dut.clk)
-        v = int(self.dut.uo_out.value)
-        self.dut.uio_in.value = IDLE
-        return v
+    async def regs(self):
+        return [await self.page(i) for i in range(4)]
 
-    async def load(self, image, xor_map):
-        await self.cmd(RELOAD, xor_map)
-        for byte in image:
-            await self.cmd(WRITE, byte)
+    async def go(self, prog, mode, code=31, limit=0, timeout=4000):
+        """Load, run to HALT, stop. Returns registers, error count and clk cycles."""
+        await self.load(prog)
+        await self.cmd(MODE, mode)
+        await self.cmd(CODE, code)
+        await self.cmd(LIMIT, limit)
+        await self.cmd(START)
+        n = 0
+        while not int(self.dut.uio_out.value) >> 7:
+            await RisingEdge(self.dut.clk)
+            n += 1
+            assert n < timeout, "did not halt"
+        await self.stop()
+        return await self.regs(), await self.page(4), n
 
-    async def run(self, mask, serial=0, keep=0, reps=0):
-        """Returns busy clocks seen on the READY pin."""
-        await self.cmd(RUN, reps << 6 | keep << 5 | serial << 4 | mask)
-        clocks = 0
-        while not self.flags()["ready"]:
-            clocks += 1
-            assert clocks < 2000, "run never finished"
-            await FallingEdge(self.dut.clk)
-        return clocks
+    async def stop(self):
+        await self.cmd(STOP)
+        while int(self.dut.uio_out.value) >> 6 & 1:
+            await RisingEdge(self.dut.clk)
 
-    async def result(self):
-        acc = await self.read(1) | await self.read(2) << 8
-        steps = await self.read(3) | await self.read(4) << 8
-        return acc, steps
+
+def random_prog(rng):
+    """Random straight-line code with one counted loop, always halting."""
+    while True:
+        p = [rng.choice([ldi(rng.randrange(4), rng.randrange(16)),
+                         alu(rng.randrange(8), rng.randrange(4), rng.randrange(4)),
+                         alu(rng.randrange(8), rng.randrange(4), rng.randrange(4)),
+                         bnz(rng.randrange(4), rng.randrange(16))])
+             for _ in range(15)] + [HALT]
+        if run(p, max_steps=400) is not None:
+            return p
 
 
 @cocotb.test()
-async def every_mask_map_and_mode(dut):
-    pad = Pad(dut)
-    await pad.start()
+async def host_clock_matches_model(dut):
+    """With and without speculation, and with forced errors, results match the model."""
+    c = Chip(dut)
+    await c.reset()
+    want = run(CHAIN)
+    cycles = {}
+    for name, mode in [("wait", EXT), ("spec", EXT | SPEC), ("inject", EXT | SPEC | INJECT)]:
+        regs, errs, n = await c.go(CHAIN, mode)
+        # registers keep their old value across runs, CHAIN sets them all first
+        assert regs == want, (name, regs, want)
+        assert (errs > 0) == (name == "inject"), (name, errs)
+        cycles[name] = n
+    dut._log.info(f"clk cycles {cycles}")
+    assert cycles["spec"] < cycles["inject"] and cycles["spec"] < cycles["wait"]
+
+
+@cocotb.test()
+async def random_programs(dut):
+    c = Chip(dut)
+    await c.reset()
     rng = random.Random(1)
-    images = IMAGES + [[rng.randrange(256) for _ in range(16)] for _ in range(5)]
-    for image in images:
-        for xor_map in (0, 1):
-            await pad.load(image, xor_map)
-            assert pad.flags() == {"ready": 1, "full": 1, "err": 0}
-            for a in range(16):
-                assert await pad.read(0x10 | a) == image[a]
-            for mask in range(16):
-                for serial in (0, 1):
-                    clocks = await pad.run(mask, serial)
-                    acc, steps = await pad.result()
-                    want = model.steps(mask, xor_map, serial)
-                    assert acc == model.total(image, mask) & 0xFFFF, (mask, xor_map, serial)
-                    assert steps == clocks == want, (mask, xor_map, serial, steps, clocks)
+    regs = [0] * 4
+    for k in range(20 if GATES else 300):
+        p = random_prog(rng)
+        want = run(p, regs)
+        if want is None:
+            continue
+        regs, _, _ = await c.go(p, rng.choice([EXT, EXT | SPEC, EXT | SPEC | INJECT, EXT | SPEC | INJECT]))
+        assert regs == want, (k, p, regs, want)
 
 
 @cocotb.test()
-async def rows_then_columns(dut):
-    """Same image, no reload: 8 row pairs (mask 1), then 8 neighbour-row pairs (mask 2)."""
-    pad = Pad(dut)
-    await pad.start()
-    image = IMAGES[1]
-    want = (model.total(image, 1) + model.total(image, 2)) & 0xFFFF
-    for name, xor_map, serial, expect in [("serial", 0, 1, 32), ("parity", 0, 0, 24), ("xor", 1, 0, 16)]:
-        await pad.load(image, xor_map)
-        await pad.run(1, serial)
-        await pad.run(2, serial, keep=1)
-        acc, steps = await pad.result()
-        dut._log.info(f"{name}: {steps} steps, result {acc:#06x}")
-        assert (acc, steps) == (want, expect)
+async def stop_and_resume(dut):
+    """Stopping in the middle and starting again does not lose anything."""
+    c = Chip(dut)
+    await c.reset()
+    await c.load(CHAIN)
+    await c.cmd(MODE, EXT | SPEC | INJECT)
+    for _ in range(200):
+        await c.cmd(START)
+        await ClockCycles(dut.clk, 13)
+        await c.stop()
+        if int(dut.uio_out.value) >> 7:
+            break
+    assert await c.regs() == run(CHAIN)
 
 
-@cocotb.test()
-async def repeated_passes(dut):
-    pad = Pad(dut)
-    await pad.start()
-    image = IMAGES[2]
-    await pad.load(image, 1)
-    for reps, passes in enumerate(PASSES):
-        for mask in (1, 3):
-            assert await pad.run(mask, reps=reps) == passes * model.steps(mask, 1, 0)
-            acc, steps = await pad.result()
-            assert acc == passes * model.total(image, mask) & 0xFFFF
-            assert steps == passes * model.steps(mask, 1, 0)
+@rtl_only
+async def ring_speed_sweep(dut):
+    """At every ring speed the answer is right, until even the late copy is too early."""
+    c = Chip(dut)
+    await c.reset()
+    want = run(CHAIN)
+    rows = []
+    for code in range(31, -1, -1):
+        regs, errs, _ = await c.go(CHAIN, SPEC | 2 << 4, code)
+        rows.append((code, errs, regs == want))
+    for r in rows:
+        dut._log.info("code %2d  errors %3d  correct %s" % r)
+    assert all(ok for _, e, ok in rows if e == 0), "wrong answer with no error flagged"
+    first_err = next(i for i, r in enumerate(rows) if r[1])
+    # One code is 0.6 ns here and ck trails cke by about 1.8 ns, so the late copy stays
+    # good for the first error code and the two after it.
+    assert all(ok for _, _, ok in rows[:first_err + 3]), "no margin after the first error"
 
 
-@cocotb.test()
-async def illegal_commands_and_reload(dut):
-    pad = Pad(dut)
-    await pad.start()
-    assert pad.flags() == {"ready": 1, "full": 0, "err": 0}
-    await pad.cmd(WRITE, 0xEE)
-    assert pad.flags()["err"] == 1
-    await pad.cmd(RELOAD, 0)
-    assert pad.flags()["err"] == 0
-    await pad.cmd(RUN, 1)
-    assert pad.flags() == {"ready": 1, "full": 0, "err": 1}
-    # Abandon a partial load, then load a different image under the other map
-    for byte in range(5):
-        await pad.cmd(WRITE, byte)
-    assert await pad.read(6) == 5
-    await pad.load(IMAGES[1], 1)
-    await pad.cmd(WRITE, 0xEE)  # already full
-    await pad.cmd(RELOAD, 3)  # bad payload
-    await pad.cmd(3)  # unused opcode
-    assert pad.flags() == {"ready": 1, "full": 1, "err": 1}
-    assert await pad.read(6) == 16
-    for a in range(16):
-        assert await pad.read(0x10 | a) == IMAGES[1][a]
-    # Commands sent while busy are ignored
-    await pad.cmd(RUN, 0x01)
-    await pad.cmd(RELOAD, 0)
-    while not pad.flags()["ready"]:
-        await FallingEdge(dut.clk)
-    assert pad.flags()["full"] == 1
-    assert (await pad.result())[0] == model.total(IMAGES[1], 1) & 0xFFFF
-    # Reset in the middle of a run drops the image
-    await pad.cmd(RUN, 0xC2)
-    await FallingEdge(dut.clk)
-    await pad.reset()
-    assert pad.flags() == {"ready": 1, "full": 0, "err": 0}
-
-
-@cocotb.test(skip=os.environ.get("GATES") == "yes")
-async def bytes_land_in_the_mapped_bank(dut):
-    """Checks physical placement, which logical readback cannot see."""
-    pad = Pad(dut)
-    await pad.start()
-    core = dut.user_project.core
-    banks = [core.g_bank.bank0.mem, core.g_bank.bank1.mem]
-    for xor_map in (0, 1):
-        await pad.load(IMAGES[1], xor_map)
-        for a in range(16):
-            assert int(banks[model.bank(a, xor_map)][a >> 1].value) == IMAGES[1][a]
+@rtl_only
+async def tuner_finds_the_edge(dut):
+    """The tuner settles where errors begin, and follows the chip when it slows down."""
+    c = Chip(dut)
+    await c.reset()
+    delay = dut.user_project.u_core.u_delay
+    settled = {}
+    for scale in (1.0, 1.3, 0.8):
+        delay.scale.value = scale
+        await c.load(FOREVER)
+        await c.cmd(MODE, SPEC | AUTO | 2 << 4)
+        await c.cmd(CODE, 31)
+        await c.cmd(START)
+        seen = []
+        for _ in range(45):
+            await ClockCycles(dut.clk, 300)
+            seen.append(int(dut.user_project.code.value))
+        await c.stop()
+        settled[scale] = seen[-8:]
+        regs = await c.regs()
+        assert regs[0] == 1 and regs[1] == 255, regs
+    dut._log.info(f"settled codes by chip slowness {settled}")
+    for s in settled.values():
+        assert max(s) - min(s) <= 2
+    mean = {k: sum(v) / len(v) for k, v in settled.items()}
+    assert mean[0.8] + 1 < mean[1.0] < mean[1.3] - 1, mean
